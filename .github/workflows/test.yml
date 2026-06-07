@@ -26,6 +26,10 @@ jobs:
           chezmoi init
           chezmoi apply --force
 
+      - name: Run automated shell tests
+        run: |
+          for test_script in tests/*.sh; do bash "$test_script"; done
+
   test-macos:
     runs-on: macos-latest
     steps:
@@ -42,3 +46,7 @@ jobs:
           cp -r .* ~/.local/share/chezmoi/ 2>/dev/null || true
           chezmoi init
           chezmoi apply --force
+
+      - name: Run automated shell tests
+        run: |
+          for test_script in tests/*.sh; do bash "$test_script"; done
