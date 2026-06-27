@@ -7,6 +7,19 @@ on:
     branches: [ "master", "main" ]
 
 jobs:
+  test-scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Run shell tests
+        run: |
+          for test_script in tests/*.sh; do
+            if [ -f "$test_script" ]; then
+              bash "$test_script"
+            fi
+          done
+
   test-ubuntu:
     runs-on: ubuntu-latest
     steps:
