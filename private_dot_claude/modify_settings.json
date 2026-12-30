@@ -1,0 +1,35 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  Adds these rules to whatever Claude Code already stores in settings.json.
+  Only restrictions belong here: grant permissions on each machine instead.
+*/ -}}
+{{- $deny := list
+  "Read(~/.ssh/**)"
+  "Read(~/.aws/**)"
+  "Read(~/.config/aws/**)"
+  "Read(~/.config/gh/hosts.yml)"
+  "Read(~/.local/share/gnupg/**)"
+-}}
+{{- $ask := list
+  "Bash(git push *--force*)"
+  "Bash(git push -f*)"
+  "Bash(git push * -f*)"
+  "Bash(git reset --hard*)"
+  "Bash(git clean *)"
+  "Bash(sudo *)"
+-}}
+{{- $settings := dict -}}
+{{- if .chezmoi.stdin | trim -}}{{- $settings = .chezmoi.stdin | fromJson -}}{{- end -}}
+{{- $permissions := get $settings "permissions" | default dict -}}
+{{- $currentDeny := get $permissions "deny" | default list -}}
+{{- $currentAsk := get $permissions "ask" | default list -}}
+{{- $newDeny := concat $currentDeny $deny | uniq -}}
+{{- $newAsk := concat $currentAsk $ask | uniq -}}
+{{- if and (eq (len $newDeny) (len $currentDeny)) (eq (len $newAsk) (len $currentAsk)) -}}
+{{- .chezmoi.stdin -}}
+{{- else -}}
+{{- $_ := set $permissions "deny" $newDeny -}}
+{{- $_ := set $permissions "ask" $newAsk -}}
+{{- $_ := set $settings "permissions" $permissions -}}
+{{- $settings | toPrettyJson -}}
+{{- end -}}
