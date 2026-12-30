@@ -14,6 +14,3 @@ belak/zsh-utils path:utility
 # Highlight and Suggestions
 zsh-users/zsh-autosuggestions
 zdharma-continuum/fast-syntax-highlighting
-
-# Prompt
-romkatv/powerlevel10k

@@ -47,6 +47,7 @@ chezmoi init --apply rmartinbeni
 When applied, Chezmoi will detect your OS and install modern utilities:
 
 - **Modern CLI**: `ripgrep`, `bat`, `eza`, `zoxide`, `fzf`, `jq`, `gh`
+- **Prompt**: Starship, configured in `~/.config/starship.toml`
 - **Agents**: Claude Code, with the official installer (no admin rights, updates itself)
 - **Terminal**: Ghostty (personal Macs) and Nano as the default editor
 - **Commit signing**: with an SSH key served by an agent such as 1Password, instead of a GPG passphrase that coding agents cannot type. `chezmoi init` asks for the public key; add it to GitHub as a signing key

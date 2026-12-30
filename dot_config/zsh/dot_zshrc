@@ -1,10 +1,3 @@
-# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.config/zsh/.zshrc.
-# Initialization code that may require console input (password prompts, [y/n]
-# confirmations, etc.) must go above this block; everything else may go below.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-fi
-
 # macOS login shells (path_helper) move system paths first; restore the order set in .zshenv
 if [[ "$OSTYPE" == darwin* && -n "$HOMEBREW_PREFIX" ]]; then
   typeset -U path
@@ -59,8 +52,11 @@ fi
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 
-# To customize prompt, run `p10k configure` or edit ~/.config/zsh/.p10k.zsh.
-[[ ! -f ~/.config/zsh/.p10k.zsh ]] || source ~/.config/zsh/.p10k.zsh
+# === Prompt ===
+# To customize it, edit ~/.config/starship.toml
+if command -v starship &> /dev/null; then
+  eval "$(starship init zsh)"
+fi
 
 # Untracked, per machine: work variables, extra aliases
 [[ ! -r "$ZDOTDIR/.zshrc.local" ]] || source "$ZDOTDIR/.zshrc.local"
