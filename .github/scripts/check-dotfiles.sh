@@ -44,6 +44,11 @@ for file in .zshenv.local .config/zsh/.zshrc.local .config/git/config.local; do
   check "$file is not managed" not_managed "$file"
 done
 
+# Agents
+check "Claude Code is installed" claude --version
+check "gh is installed" gh --version
+check "Claude cannot read SSH keys" grep -qF 'Read(~/.ssh/**)' "$HOME/.claude/settings.json"
+
 if [ "$profile" = work ]; then
   check "Ghostty settings are left alone" not_managed .config/ghostty/config
 elif [ "$os" != windows ]; then
@@ -53,7 +58,6 @@ fi
 if [ "$os" = windows ]; then
   check "Zsh files are skipped" absent "$HOME/.zshenv"
 else
-  check "init-agentic-frontend is executable" test -x "$HOME/.local/bin/init-agentic-frontend"
   # First start: downloads the plugins
   check "Zsh starts" zsh_check true
   # shellcheck disable=SC2016 # Zsh expands these

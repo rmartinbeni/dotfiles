@@ -1,0 +1,12 @@
+{{- if ne .chezmoi.os "windows" -}}
+#!/bin/bash
+set -euo pipefail
+
+# Official installer: goes to ~/.local, needs no admin rights and updates itself.
+if command -v claude >/dev/null || [ -x "$HOME/.local/bin/claude" ]; then
+  echo "✅ Claude Code is already installed."
+else
+  echo "📦 Installing Claude Code..."
+  curl -fsSL https://claude.ai/install.sh | bash
+fi
+{{ end -}}

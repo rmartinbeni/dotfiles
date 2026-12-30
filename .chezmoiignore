@@ -14,12 +14,11 @@ Library/
 {{ end }}
 
 {{ if eq .chezmoi.os "windows" }}
-# Native Windows only gets git. Use WSL for the zsh setup.
+# Native Windows only gets git and Claude Code. Use WSL for the zsh setup.
 .zshenv
 .config/zsh/
 .config/ghostty/
 .config/nano/
-.local/
 {{ end }}
 
 {{ if eq $profile "work" }}

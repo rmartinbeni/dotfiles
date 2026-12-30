@@ -1,0 +1,11 @@
+{{- if eq .chezmoi.os "windows" -}}
+$ErrorActionPreference = "Stop"
+
+# Official installer: goes to the user profile, needs no admin rights and updates itself.
+if ((Get-Command claude -ErrorAction SilentlyContinue) -or (Test-Path "$env:USERPROFILE\.local\bin\claude.exe")) {
+  Write-Output "Claude Code is already installed."
+} else {
+  Write-Output "Installing Claude Code..."
+  Invoke-RestMethod https://claude.ai/install.ps1 | Invoke-Expression
+}
+{{ end -}}
