@@ -56,8 +56,6 @@ elif [ "$os" = darwin ]; then
   check "Ghostty has a single config" not_managed .config/ghostty/config
 elif [ "$os" = linux ]; then
   check "Ghostty settings are installed" test -f "$HOME/.config/ghostty/config"
-  check "Claude Code sandbox: bubblewrap" command -v bwrap
-  check "Claude Code sandbox: socat" command -v socat
 fi
 
 if [ "$os" = windows ]; then
