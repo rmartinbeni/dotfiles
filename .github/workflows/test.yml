@@ -50,13 +50,6 @@ jobs:
           iex "&{$(irm 'https://get.chezmoi.io/ps1')} -b '$bin'"
           $bin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
 
-      # The packages script does not install Zsh, and Ubuntu runners do not include it
-      - name: Install Zsh
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install -y zsh
-
       - name: Initialize and apply chezmoi
         run: |
           mkdir -p "$HOME/.local/share"
