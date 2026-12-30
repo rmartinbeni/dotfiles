@@ -19,7 +19,7 @@ PACKAGES=(
 sudo apt-get update -y
 
 for pkg in "${PACKAGES[@]}"; do
-  if ! dpkg -l | grep -q "^ii  $pkg "; then
+  if [ "$(dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null)" != "install ok installed" ]; then
     echo "Installing $pkg..."
     sudo apt-get install -y "$pkg"
   else
@@ -43,7 +43,7 @@ fi
 # eza is usually installed via custom apt repo or cargo, but it's available in recent Ubuntu
 # Let's try apt, fallback to checking if it's there
 if ! command -v eza >/dev/null; then
-  if apt-cache search eza | grep -q "^eza -"; then
+  if apt-cache show eza >/dev/null 2>&1; then
      sudo apt-get install -y eza
   else
      echo "⚠️ eza not found in apt. Please install manually if needed, or consider using cargo."
