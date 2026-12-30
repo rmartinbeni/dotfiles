@@ -1,0 +1,2 @@
+# Shell scripts must keep LF on Windows
+dot_config/git/hooks/* text eol=lf
