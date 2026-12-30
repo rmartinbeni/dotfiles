@@ -26,6 +26,7 @@ Anything private or specific to one machine goes in these files, which are not p
 - `~/.config/git/config.local`: identity, signing key and credential helpers (overrides the shared config)
 - `~/.zshenv.local`: environment, such as an SSH agent socket
 - `~/.config/zsh/.zshrc.local`: interactive settings, aliases and work variables
+- `~/.config/agents/local.md`: instructions for coding agents about this machine or its network
 
 ## Requirements
 
@@ -49,6 +50,7 @@ When applied, Chezmoi will detect your OS and install modern utilities:
 - **Modern CLI**: `ripgrep`, `bat`, `eza`, `zoxide`, `fzf`, `jq`, `gh`
 - **Prompt**: Starship, configured in `~/.config/starship.toml`
 - **Agents**: Claude Code, with the official installer (no admin rights, updates itself). On macOS and Linux it gets a status line with the folder, branch, model and context used
+- **Agent instructions**: Claude Code and Codex share the same short rules, written once in `.chezmoitemplates/agents.md`
 - **Commit checks**: `prek`, a faster `pre-commit` that reads the same configuration. It runs in every repo that has one (needs Git 2.54). To turn it off in a repo: `git config hook.prek-managed-pre-commit.enabled false`
 - **Terminal**: Ghostty settings with the Fira Code font (the app itself is installed only on personal Macs), and Nano as the default editor
 - **Commit signing**: with an SSH key served by an agent such as 1Password, instead of a GPG passphrase that coding agents cannot type. `chezmoi init` asks for the public key; add it to GitHub as a signing key
