@@ -17,7 +17,6 @@ For non-interactive setups, set `DOTFILES_PROFILE=work`. Without an answer, it u
 | Zsh, prompt, Nano, Git aliases, CLI tools | yes | yes |
 | Claude Code and its restrictions | yes | yes |
 | Docker and Ghostty (macOS packages) | yes | no |
-| NVM and latest Node | yes | no |
 | Ghostty settings | yes | no |
 
 `~/.claude/settings.json` is merged, not replaced: this repo only adds restrictions, and each machine keeps its own settings and granted permissions.
@@ -47,7 +46,6 @@ chezmoi init --apply rmartinbeni
 ## Included Tools
 When applied, Chezmoi will detect your OS and install modern utilities:
 
-- **NVM & Node**: `chezmoi update` moves `nvm` to its latest version, checking once a month. Node is only installed the first time, so your default version never changes on its own.
 - **Modern CLI**: `ripgrep`, `bat`, `eza`, `zoxide`, `fzf`, `jq`, `gh`
 - **Agents**: Claude Code, with the official installer (no admin rights, updates itself)
 - **Terminal**: Ghostty (personal Macs) and Nano as the default editor

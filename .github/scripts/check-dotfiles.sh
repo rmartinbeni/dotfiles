@@ -68,9 +68,6 @@ else
   # shellcheck disable=SC2016 # Zsh expands these
   {
     check "Zsh loads the plugins" zsh_check '(( $+functions[p10k] ))'
-    if [ "$profile" = personal ]; then
-      check "Node.js runs" zsh_check 'node --version'
-    fi
     check "nano is the default editor" zsh_check '[[ $EDITOR == nano ]] && whence -p nano'
     check "ls uses eza when it is installed" zsh_check '! whence -p eza || [[ $aliases[ls] == eza* ]]'
     if [ "$os" = darwin ]; then
