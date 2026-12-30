@@ -2,7 +2,7 @@
 {{- /*
   Adds these rules to whatever Claude Code already stores in settings.json.
   Only restrictions belong here: grant permissions on each machine instead.
-  The one exception is the status line, added unless there is already one.
+  The exceptions are the values in $missing: a machine that already has them keeps its own.
 */ -}}
 {{- $deny := list
   "Read(~/.ssh/**)"
@@ -36,15 +36,24 @@
 {{- $currentAsk := get $permissions "ask" | default list -}}
 {{- $newDeny := concat $currentDeny $deny | uniq -}}
 {{- $newAsk := concat $currentAsk $ask | uniq -}}
-{{- $addStatusLine := and (ne .chezmoi.os "windows") (not (hasKey $settings "statusLine")) -}}
-{{- if and (not $addStatusLine) (eq (len $newDeny) (len $currentDeny)) (eq (len $newAsk) (len $currentAsk)) -}}
+{{- $missing := dict -}}
+{{- if and (ne .chezmoi.os "windows") (not (hasKey $settings "statusLine")) -}}
+{{- $_ := set $missing "statusLine" (dict "type" "command" "command" "~/.claude/statusline.sh") -}}
+{{- end -}}
+{{- /* Personal machines: notify the phone when Claude needs an answer, and go on when the usage limit resets */ -}}
+{{- if eq (get . "profile" | default "personal") "personal" -}}
+{{- range $key := list "inputNeededNotifEnabled" "autoContinueAtUsageLimit" -}}
+{{- if not (hasKey $settings $key) -}}{{- $_ := set $missing $key true -}}{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- if and (not $missing) (eq (len $newDeny) (len $currentDeny)) (eq (len $newAsk) (len $currentAsk)) -}}
 {{- .chezmoi.stdin -}}
 {{- else -}}
 {{- $_ := set $permissions "deny" $newDeny -}}
 {{- $_ := set $permissions "ask" $newAsk -}}
 {{- $_ := set $settings "permissions" $permissions -}}
-{{- if $addStatusLine -}}
-{{- $_ := set $settings "statusLine" (dict "type" "command" "command" "~/.claude/statusline.sh") -}}
+{{- range $key, $value := $missing -}}
+{{- $_ := set $settings $key $value -}}
 {{- end -}}
 {{- $settings | toPrettyJson -}}
 {{- end -}}
