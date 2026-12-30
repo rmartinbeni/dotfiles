@@ -9,6 +9,7 @@ export AWS_SHARED_CREDENTIALS_FILE="$XDG_CONFIG_HOME/aws/credentials"
 export AWS_CONFIG_FILE="$XDG_CONFIG_HOME/aws/config"
 export NODE_REPL_HISTORY="$XDG_DATA_HOME/node_repl_history"
 export NPM_CONFIG_USERCONFIG="$XDG_CONFIG_HOME/npm/npmrc"
+export NPM_CONFIG_CACHE="$XDG_CACHE_HOME/npm"
 export PYTHON_HISTORY="$XDG_DATA_HOME/python_history"
 export CARGO_HOME="$XDG_DATA_HOME/cargo"
 export RUSTUP_HOME="$XDG_DATA_HOME/rustup"
@@ -17,11 +18,6 @@ export PYENV_ROOT="$XDG_DATA_HOME/pyenv"
 export GRADLE_USER_HOME="$XDG_DATA_HOME/gradle"
 export NVM_DIR="$XDG_DATA_HOME/nvm"
 
-# History file XDG
-export HISTFILE="${XDG_DATA_HOME}/zsh/history"
-export HISTSIZE=10000
-export SAVEHIST=10000
-
 # Editor
 export EDITOR="nano"
 
@@ -29,6 +25,8 @@ export EDITOR="nano"
 export PATH="$HOME/.local/bin:$PATH"
 
 # Homebrew
+export HOMEBREW_NO_ANALYTICS=1
+export HOMEBREW_NO_ENV_HINTS=1
 if command -v brew >/dev/null 2>&1; then
   eval "$(brew shellenv zsh)"
 elif [ -x /opt/homebrew/bin/brew ]; then
@@ -37,7 +35,7 @@ elif [ -x /usr/local/bin/brew ]; then
   eval "$(/usr/local/bin/brew shellenv zsh)"
 elif [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv zsh)"
-elif [[ -o interactive ]]; then
+elif [[ "$OSTYPE" == darwin* && -o interactive ]]; then
   echo "Warning: Homebrew not found. To install, run: /bin/bash -c \"\$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"" >&2
 fi
 

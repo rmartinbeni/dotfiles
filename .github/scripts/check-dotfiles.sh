@@ -104,6 +104,7 @@ else
     check "Completion ignores case" zsh_check 'zstyle -L ":completion:*" matcher-list | grep -qF "a-zA-Z"'
     check "nvm waits until it is used" zsh_check '[[ ! -s $NVM_DIR/nvm.sh ]] || (( ! $+functions[nvm_auto] ))'
     check "Zsh starts without errors from fzf" zsh_check '! zsh -i -c true 2>&1 | grep -F "unknown option"'
+    check "Zsh keeps its history out of bash" zsh_check '[[ $HISTFILE == $XDG_DATA_HOME/zsh/history && ${(t)HISTFILE} != *export* ]]'
     check "Unmatched patterns do not stop a command" zsh_check 'eval "echo --format=%G?"'
     if [ "$os" = darwin ]; then
       check "Homebrew tools come first" zsh_check '[[ $(whence -p nano) == $HOMEBREW_PREFIX/bin/nano ]]'
