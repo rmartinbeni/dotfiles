@@ -93,6 +93,10 @@ fi
 check "Claude cannot read SSH keys" grep -qF 'Read(~/.ssh/**)' "$HOME/.claude/settings.json"
 check "Claude cannot read local secrets" grep -qF 'Read(~/.zshenv.local)' "$HOME/.claude/settings.json"
 check "Claude cannot read its own credentials" grep -qF 'Read(~/.claude/.credentials.json)' "$HOME/.claude/settings.json"
+if [ "$profile" = personal ]; then
+  check "Claude notifies the phone" grep -qF '"inputNeededNotifEnabled"' "$HOME/.claude/settings.json"
+  check "Claude continues after the usage limit" grep -qF '"autoContinueAtUsageLimit"' "$HOME/.claude/settings.json"
+fi
 check "Commit format accepts a valid message" commit_format "feat: add something"
 check "Commit format rejects other messages" rejects_commit "add something"
 if [ "$os" != windows ]; then

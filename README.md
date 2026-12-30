@@ -19,7 +19,7 @@ For non-interactive setups, set `DOTFILES_PROFILE=work`. Without an answer, it u
 | Docker and Ghostty (macOS packages) | yes | no |
 | Ghostty settings | yes | no |
 
-`~/.claude/settings.json` is merged, not replaced: this repo only adds restrictions, and each machine keeps its own settings and granted permissions.
+`~/.claude/settings.json` is merged, not replaced: this repo only adds restrictions and a few missing values, and each machine keeps its own settings and granted permissions. On `personal`, Claude Code also notifies your phone when it needs an answer, and continues by itself when the usage limit resets.
 
 Anything private or specific to one machine goes in these files, which are not part of this repo:
 
