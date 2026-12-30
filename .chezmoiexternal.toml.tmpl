@@ -1,0 +1,9 @@
+{{- if eq (get . "profile") "personal" }}
+# Ponytail skill (MIT): Claude Code writes the least code that solves the task.
+# Only the text of the skill, without the plugin and its hooks. Pinned to v5.4.0:
+# read the new version before changing the commit and the checksum.
+[".claude/skills/ponytail/SKILL.md"]
+  type = "file"
+  url = "https://raw.githubusercontent.com/DietrichGebert/ponytail/4b36f09c2754e7663f93afe1ee8b79b684e59356/skills/ponytail/SKILL.md"
+  checksum.sha256 = "9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509"
+{{- end }}

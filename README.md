@@ -52,6 +52,7 @@ When applied, Chezmoi will detect your OS and install modern utilities:
 - **Commit checks**: `prek`, a faster `pre-commit` that reads the same configuration. It runs in every repo that has one (needs Git 2.54). To turn it off in a repo: `git config hook.prek-managed-pre-commit.enabled false`
 - **Terminal**: Ghostty (personal Macs) and Nano as the default editor
 - **Commit signing**: with an SSH key served by an agent such as 1Password, instead of a GPG passphrase that coding agents cannot type. `chezmoi init` asks for the public key; add it to GitHub as a signing key
+- **Agent skills** (`personal` only): [Ponytail](https://github.com/DietrichGebert/ponytail), pinned to a version in `.chezmoiexternal.toml.tmpl`, so that agents write less code
 
 ## Commit messages
 
