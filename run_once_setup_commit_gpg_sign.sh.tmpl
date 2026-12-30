@@ -1,3 +1,4 @@
+{{- if ne .chezmoi.os "windows" -}}
 #!/bin/bash
 set -euo pipefail
 
@@ -70,7 +71,9 @@ CHEZMOI_FILE="$HOME/.config/chezmoi/chezmoi.toml"
 if ! grep -q "key = \"$KEY_ID\"" "$CHEZMOI_FILE"; then
   echo -e "\n[gpg]\n  key = \"$KEY_ID\"" >> "$CHEZMOI_FILE"
   echo "➕ Added [gpg] section with key in $CHEZMOI_FILE."
-  sed -i -E "s|^\s*git_gpgkey\s*=.*$|  git_gpgkey = \"$KEY_ID\"|" "$CHEZMOI_FILE"
+  # -i.bak and [[:space:]] work with both GNU and BSD (macOS) sed
+  sed -i.bak -E "s|^[[:space:]]*git_gpgkey[[:space:]]*=.*$|  git_gpgkey = \"$KEY_ID\"|" "$CHEZMOI_FILE"
+  rm -f "$CHEZMOI_FILE.bak"
   echo "➕ Inserted git_gpgkey in existing [data] section of $CHEZMOI_FILE"
 else
   echo "⚠️ GPG key is already present in $CHEZMOI_FILE. Skipping addition."
@@ -78,3 +81,4 @@ fi
 
 echo "📋 Public key (copy and paste this into GitHub/GitLab):"
 gpg --armor --export "$KEY_ID"
+{{ end -}}

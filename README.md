@@ -6,6 +6,25 @@ A highly flexible, OS-agnostic dotfiles configuration tailored for agentic devel
 - macOS (uses `brew`)
 - Linux (uses `apt`)
 - GitHub Codespaces
+- Windows (Git settings only; use WSL for the Zsh setup)
+
+## Profiles
+
+`chezmoi init` asks once per machine whether it is `personal` or `work` and remembers the answer. Press just `p` or `w`: the choice is accepted without Enter.
+For non-interactive setups, set `DOTFILES_PROFILE=work`. Without an answer, it uses `personal`.
+
+| | personal | work |
+|---|---|---|
+| Zsh, prompt, Nano, Git aliases, CLI tools | yes | yes |
+| Docker, Ghostty and VS Code (macOS packages) | yes | no |
+| NVM and latest Node | yes | no |
+| Ghostty settings | yes | no |
+
+Anything private or specific to one machine goes in these files, which are not part of this repo:
+
+- `~/.config/git/config.local`: identity, signing key and credential helpers (overrides the shared config)
+- `~/.zshenv.local`: environment, such as an SSH agent socket
+- `~/.config/zsh/.zshrc.local`: interactive settings, aliases and work variables
 
 ## Requirements
 
