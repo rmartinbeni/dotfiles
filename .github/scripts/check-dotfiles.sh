@@ -101,8 +101,10 @@ if [ "$profile" = work ]; then
 elif [ "$os" = darwin ]; then
   check "Ghostty settings are installed" test -f "$HOME/Library/Application Support/com.mitchellh.ghostty/config.ghostty"
   check "Ghostty has a single config" not_managed .config/ghostty/config
+  check "The Ghostty font is installed" brew list --cask font-fira-code-nerd-font
 elif [ "$os" = linux ]; then
   check "Ghostty settings are installed" test -f "$HOME/.config/ghostty/config"
+  check "The Ghostty font is installed" dpkg -s fonts-firacode
 fi
 
 if [ "$os" = windows ]; then
