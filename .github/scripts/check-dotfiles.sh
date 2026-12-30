@@ -31,6 +31,7 @@ check "applied files match the repo" chezmoi verify --exclude scripts
 
 # Git
 check "git reads the shared config" equals "$(git config --file "$git_config" rerere.enabled)" true
+check "git hides local Claude settings" git -c core.excludesFile="$HOME/.config/git/ignore" check-ignore -q --no-index .claude/settings.local.json
 if [ "$profile" = work ]; then
   check "work profile sets no default identity" equals \
     "$(git config --file "$git_config" --no-includes user.email)" \
