@@ -1,6 +1,7 @@
 theme = "Catppuccin Mocha"
 font-family = "Fira Code"
-font-size = 12
+font-style = Medium
+font-size = 13
 window-padding-x = 4
 window-padding-y = 4
 window-padding-balance = true
@@ -11,7 +12,10 @@ cursor-style-blink = false
 mouse-hide-while-typing = true
 # Selecting text copies it, for Ctrl+V and for the middle click
 copy-on-select = both
-background-opacity = 0.8
+background-opacity = 0.9
+# Easier to read: brighter dim text and a lighter gray (Catppuccin overlay1)
+faint-opacity = 0.7
+palette = 8=#7f849c
 
 # Notify when a long command finishes in the background (Ghostty 1.3)
 notify-on-command-finish = unfocused
