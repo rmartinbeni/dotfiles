@@ -18,12 +18,14 @@ Library/
 .zshenv
 .config/zsh/
 .config/starship.toml
+.claude/statusline.sh
 .config/ghostty/
 .config/nano/
 {{ end }}
 
 {{ if eq $profile "work" }}
 # Terminal preferences stay as they are on work machines.
+.claude/statusline.sh
 .config/ghostty/
 Library/
 {{ end }}
