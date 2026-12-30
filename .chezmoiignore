@@ -6,7 +6,6 @@ README.md
 .config/git/config.local
 .config/agents/local.md
 
-{{ $profile := get . "profile" | default "personal" -}}
 {{ if eq .chezmoi.os "darwin" }}
 # Ghostty uses the file in Library on macOS
 .config/ghostty/
@@ -22,10 +21,4 @@ Library/
 .claude/statusline.sh
 .config/ghostty/
 .config/nano/
-{{ end }}
-
-{{ if eq $profile "work" }}
-# Terminal preferences stay as they are on work machines.
-.config/ghostty/
-Library/
 {{ end }}

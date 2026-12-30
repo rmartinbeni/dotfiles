@@ -1,0 +1,9 @@
+/* WhiteSur look: slim title bar with round, colored window buttons */
+headerbar { min-height: 34px; box-shadow: none; }
+headerbar windowcontrols > button { min-width: 0; min-height: 0; padding: 0; margin: 0 3px; }
+headerbar windowcontrols > button > image { min-width: 14px; min-height: 14px; padding: 0; border-radius: 50%; color: transparent; }
+headerbar windowcontrols > button.close > image { background: #f7564d; }
+headerbar windowcontrols > button.minimize > image { background: #f7b500; }
+headerbar windowcontrols > button.maximize > image { background: #55c22d; }
+headerbar windowcontrols > button:hover > image { color: rgba(0, 0, 0, 0.6); }
+window:backdrop headerbar windowcontrols > button > image { background: #585b70; }
