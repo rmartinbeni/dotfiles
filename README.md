@@ -47,7 +47,7 @@ chezmoi init --apply rmartinbeni
 ## Included Tools
 When applied, Chezmoi will detect your OS and install modern utilities:
 
-- **NVM & Node**: Automatically manages `nvm` and installs the latest version of Node.
+- **NVM & Node**: `chezmoi update` moves `nvm` to its latest version, checking once a month. Node is only installed the first time, so your default version never changes on its own.
 - **Modern CLI**: `ripgrep`, `bat`, `eza`, `zoxide`, `fzf`, `jq`, `gh`
 - **Agents**: Claude Code, with the official installer (no admin rights, updates itself)
 - **Terminal**: Ghostty (personal Macs) and Nano as the default editor
