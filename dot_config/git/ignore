@@ -1,56 +1,14 @@
-#############################
-# 🌐 Operating System
-#############################
+# Only what this machine or its tools create in any repo.
+# What a project creates (caches, logs, builds) goes in its own .gitignore.
 
-# Windows system files
+# macOS and Windows
+.DS_Store
 Thumbs.db
 Desktop.ini
 
-# Linux/WSL temporary files
+# Editor backups
 *~
-
-# macOS system files
-.DS_Store
-
-# Backup and temp files
-*.bak
-*.tmp
-
-#############################
-# 🧠 Editors & Shells
-#############################
-
-# JetBrains IDEs
-.idea/
+*.swp
 
 # Claude Code: personal settings and permissions of each project
 **/.claude/settings.local.json
-
-# Vim / Neovim
-*.sw?
-*.un~
-*.vimbackup
-
-#############################
-# 🧪 JavaScript / TypeScript
-#############################
-
-# Tooling cache
-*.tsbuildinfo
-
-#############################
-# 🐍 Python
-#############################
-
-# Caches and testing
-__pycache__/
-.pytest_cache/
-.coverage
-.mypy_cache/
-
-#############################
-# 🧼 Misc personal files
-#############################
-
-*.log
-*.log.*
