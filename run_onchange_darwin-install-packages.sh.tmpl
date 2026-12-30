@@ -1,3 +1,4 @@
+{{- $profile := get . "profile" | default "personal" -}}
 {{- if eq .chezmoi.os "darwin" -}}
 #!/bin/bash
 set -euo pipefail
@@ -8,7 +9,9 @@ echo "🍏 Installing macOS packages..."
 PACKAGES=(
   fzf
   nano
+{{- if ne $profile "work" }}
   docker
+{{- end }}
   ripgrep
   bat
   eza
@@ -16,12 +19,14 @@ PACKAGES=(
   jq
 )
 
+{{ if ne $profile "work" -}}
 # Casks
 CASKS=(
   ghostty
   visual-studio-code
 )
 
+{{ end -}}
 brew update
 
 for pkg in "${PACKAGES[@]}"; do
@@ -33,6 +38,7 @@ for pkg in "${PACKAGES[@]}"; do
   fi
 done
 
+{{ if ne $profile "work" -}}
 for cask in "${CASKS[@]}"; do
   if ! brew list --cask "$cask" &>/dev/null; then
     echo "Installing $cask..."
@@ -42,5 +48,6 @@ for cask in "${CASKS[@]}"; do
   fi
 done
 
+{{ end -}}
 echo "✅ macOS packages installed!"
 {{- end -}}

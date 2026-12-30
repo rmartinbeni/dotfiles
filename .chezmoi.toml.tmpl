@@ -1,18 +1,38 @@
+{{- /*
+  Machine data. Answers are stored in ~/.config/chezmoi/chezmoi.toml, never in this repo.
+  Precedence: stored answer > environment (non-interactive) > prompt / default.
+*/ -}}
 {{- $interactive := stdinIsATTY -}}
+{{- $profile := get . "profile" | default (env "DOTFILES_PROFILE") -}}
+{{- if and $interactive (not $profile) -}}
+{{-   $profile = promptChoiceOnce . "profile" "Profile for this machine" (list "personal" "work") "personal" -}}
+{{- end -}}
+{{- $profile = $profile | default "personal" -}}
+{{- if not (has $profile (list "personal" "work")) -}}
+{{-   fail (printf "unknown profile %q: use personal or work" $profile) -}}
+{{- end -}}
+{{- $isWork := eq $profile "work" -}}
+
+{{- /* Work identity is never defaulted: leave it empty to use ~/.config/git/config.local */ -}}
+{{- $defaultName := ternary "" "rmartinbeni" $isWork -}}
+{{- $defaultEmail := ternary "" "32068910+rmartinbeni@users.noreply.github.com" $isWork -}}
+{{- $name := $defaultName -}}
+{{- $email := $defaultEmail -}}
+{{- if hasKey . "git_name" -}}{{- $name = .git_name -}}
+{{- else if $interactive -}}{{- $name = promptString "Git user name" $defaultName -}}{{- end -}}
+{{- if hasKey . "git_email" -}}{{- $email = .git_email -}}
+{{- else if $interactive -}}{{- $email = promptString "Git email address" $defaultEmail -}}{{- end -}}
+
+{{- $gpg := false -}}
+{{- if hasKey . "setup_commit_gpg" -}}{{- $gpg = .setup_commit_gpg -}}
+{{- else if $interactive -}}{{- $gpg = promptBool "Generate a GPG key for commit signing" (not $isWork) -}}{{- end -}}
 
 [data]
-{{- if $interactive }}
-  git_name = "{{ promptStringOnce . "git_name" "Git user name" "rmartinbeni" }}"
-  git_email = "{{ promptStringOnce . "git_email" "Git email address" "32068910+rmartinbeni@users.noreply.github.com"}}"
-{{- else }}
-  git_name = "rmartinbeni"
-  git_email = "32068910+rmartinbeni@users.noreply.github.com"
-{{- end }}
-  git_gpgkey = ""
+  profile = {{ $profile | quote }}
+  git_name = {{ $name | quote }}
+  git_email = {{ $email | quote }}
+  git_gpgkey = {{ get . "git_gpgkey" | default "" | quote }}
+  setup_commit_gpg = {{ $gpg }}
 
 [scriptEnv]
-{{- if $interactive }}
-  SETUP_COMMIT_GPG = "{{ promptBoolOnce . "SETUP_COMMIT_GPG" "Enable commit GPG signing (Y/n)" true }}"
-{{- else }}
-  SETUP_COMMIT_GPG = "false"
-{{- end }}
+  SETUP_COMMIT_GPG = {{ $gpg | toString | quote }}

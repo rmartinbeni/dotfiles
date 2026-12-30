@@ -23,7 +23,7 @@ export HISTSIZE=10000
 export SAVEHIST=10000
 
 # Editor
-export EDITOR="nvim"
+export EDITOR="nano"
 
 # Custom PATH
 export PATH="$HOME/.local/bin:$PATH"
@@ -40,3 +40,7 @@ elif [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
 elif [[ -o interactive ]]; then
   echo "Warning: Homebrew not found. To install, run: /bin/bash -c \"\$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"" >&2
 fi
+
+# Untracked, per machine: SSH agent, extra paths
+[[ -r "$HOME/.zshenv.local" ]] && source "$HOME/.zshenv.local"
+:

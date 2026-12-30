@@ -2,12 +2,36 @@ README.md
 install.sh
 .devcontainer/
 
+# Private, per-machine files: never add them to this public repo
+.zshenv.local
+.config/zsh/.zshrc.local
+.config/git/config.local
+
+{{ $profile := get . "profile" | default "personal" -}}
 {{ if ne .chezmoi.os "darwin" }}
 .macos
 Library/
-private_Library/
 {{ end }}
 
 {{ if ne .chezmoi.os "linux" }}
 .config/Code/
+{{ end }}
+
+{{ if ne .chezmoi.os "windows" }}
+AppData/
+{{ else }}
+# Native Windows only gets git and VS Code. Use WSL for the zsh setup.
+.zshenv
+.config/zsh/
+.config/ghostty/
+.config/nano/
+.local/
+{{ end }}
+
+{{ if eq $profile "work" }}
+# Editor and terminal preferences stay as they are on work machines.
+.config/Code/
+.config/ghostty/
+Library/
+AppData/
 {{ end }}

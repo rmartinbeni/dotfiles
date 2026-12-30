@@ -36,6 +36,9 @@
 [column]
   ui = auto column dense
 
+[core]
+	excludesFile = ~/.config/git/ignore
+
 [commit]
 {{- if .git_gpgkey }}
 	gpgsign = true
@@ -48,9 +51,27 @@
 [help]
 	autocorrect = 20
 
+[init]
+	defaultBranch = main
+
+[push]
+	autoSetupRemote = true
+
+[rerere]
+	enabled = true
+
 [user]
+{{- if .git_name }}
 	name = {{ .git_name }}
+{{- end }}
+{{- if .git_email }}
 	email = {{ .git_email }}
+{{- end }}
 {{- if .git_gpgkey }}
 	signingkey = {{ .git_gpgkey }}
 {{- end }}
+
+# Untracked, per machine: identity, signing key and credential helpers.
+# Keep it last so that it wins over the values above.
+[include]
+	path = config.local
