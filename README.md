@@ -4,7 +4,7 @@ Cross-platform dotfiles for working with coding agents and modern CLI tools.
 
 ## Supported OS
 - macOS (uses `brew`)
-- Linux (uses `apt`)
+- Linux (uses `apt`; without it, only Starship, `prek` and Claude Code are installed)
 - Windows (Git and Claude Code only; use WSL for the Zsh setup)
 
 ## Profiles
