@@ -27,6 +27,13 @@ for pkg in "${PACKAGES[@]}"; do
   fi
 done
 
+# prek runs the pre-commit hooks of each repo. Not in apt; update it with: prek self update
+if ! command -v prek >/dev/null && [ ! -x "$HOME/.local/bin/prek" ]; then
+  echo "Installing prek..."
+  curl -fsSL https://github.com/j178/prek/releases/latest/download/prek-installer.sh |
+    env PREK_INSTALL_DIR="$HOME/.local/bin" PREK_NO_MODIFY_PATH=1 sh
+fi
+
 # Docker (requires special setup, so we just prompt or do a basic apt install if possible)
 if ! command -v docker >/dev/null; then
   echo "Installing docker..."

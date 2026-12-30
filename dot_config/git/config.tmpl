@@ -79,6 +79,17 @@
 [push]
 	autoSetupRemote = true
 
+# Runs the pre-commit checks of every repo that has them. Same name that
+# "prek install" uses, so they never run twice. Needs Git 2.54.
+# To turn it off in one repo:
+#   git config hook.prek-managed-pre-commit.enabled false
+[prek]
+	managedHook = pre-commit
+
+[hook "prek-managed-pre-commit"]
+	event = pre-commit
+	command = "PATH=\"$PATH:/opt/homebrew/bin:$HOME/.local/bin\"; command -v prek >/dev/null || exit 0; exec prek hook-impl --hook-type=pre-commit --skip-on-missing-config --from-global --"
+
 [rerere]
 	enabled = true
 
