@@ -22,6 +22,10 @@ commit_format() {
   printf '%s\n' "$1" >"$tmp_message"
   CLAUDECODE=1 sh "$HOME/.config/git/hooks/commit-msg" "$tmp_message"
 }
+shows_context() {
+  local input='{"model":{"display_name":"Opus"},"workspace":{"current_dir":"/tmp"},"context_window":{"used_percentage":8.5}}'
+  [[ $("$HOME/.claude/statusline.sh" <<<"$input") == *Opus*"8% context"* ]]
+}
 rejects_commit() { ! commit_format "$1"; }
 lists_gone_branches() (
   set -e
@@ -80,6 +84,12 @@ check "Claude cannot read SSH keys" grep -qF 'Read(~/.ssh/**)' "$HOME/.claude/se
 check "Claude cannot read local secrets" grep -qF 'Read(~/.zshenv.local)' "$HOME/.claude/settings.json"
 check "Commit format accepts a valid message" commit_format "feat: add something"
 check "Commit format rejects other messages" rejects_commit "add something"
+if [ "$os" != windows ]; then
+  check "Claude has a status line" grep -qF '"statusLine"' "$HOME/.claude/settings.json"
+  check "The status line shows the context" shows_context
+else
+  check "Claude has no status line" not_managed .claude/statusline.sh
+fi
 
 if [ "$profile" = work ]; then
   check "Ghostty settings are left alone" not_managed .config/ghostty/config

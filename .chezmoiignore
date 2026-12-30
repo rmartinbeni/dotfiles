@@ -18,6 +18,7 @@ Library/
 .zshenv
 .config/zsh/
 .config/starship.toml
+.claude/statusline.sh
 .config/ghostty/
 .config/nano/
 {{ end }}
