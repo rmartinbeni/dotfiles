@@ -83,7 +83,7 @@ fi
 check "Claude cannot read SSH keys" grep -qF 'Read(~/.ssh/**)' "$HOME/.claude/settings.json"
 check "Commit format accepts a valid message" commit_format "feat: add something"
 check "Commit format rejects other messages" rejects_commit "add something"
-if [ "$profile" = personal ] && [ "$os" != windows ]; then
+if [ "$os" != windows ]; then
   check "Claude has a status line" grep -qF '"statusLine"' "$HOME/.claude/settings.json"
   check "The status line shows the context" shows_context
 else

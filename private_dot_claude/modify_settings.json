@@ -2,7 +2,7 @@
 {{- /*
   Adds these rules to whatever Claude Code already stores in settings.json.
   Only restrictions belong here: grant permissions on each machine instead.
-  Personal machines also get a status line, unless they already have one.
+  The one exception is the status line, added unless there is already one.
 */ -}}
 {{- $deny := list
   "Read(~/.ssh/**)"
@@ -26,7 +26,7 @@
 {{- $currentAsk := get $permissions "ask" | default list -}}
 {{- $newDeny := concat $currentDeny $deny | uniq -}}
 {{- $newAsk := concat $currentAsk $ask | uniq -}}
-{{- $addStatusLine := and (eq (get . "profile") "personal") (ne .chezmoi.os "windows") (not (hasKey $settings "statusLine")) -}}
+{{- $addStatusLine := and (ne .chezmoi.os "windows") (not (hasKey $settings "statusLine")) -}}
 {{- if and (not $addStatusLine) (eq (len $newDeny) (len $currentDeny)) (eq (len $newAsk) (len $currentAsk)) -}}
 {{- .chezmoi.stdin -}}
 {{- else -}}
