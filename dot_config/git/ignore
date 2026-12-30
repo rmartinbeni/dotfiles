@@ -23,8 +23,8 @@ Desktop.ini
 # JetBrains IDEs
 .idea/
 
-# VSCode / Cursor
-.vscode/
+# Claude Code: personal settings and permissions of each project
+**/.claude/settings.local.json
 
 # Vim / Neovim
 *.sw?
@@ -46,11 +46,7 @@ Desktop.ini
 __pycache__/
 .pytest_cache/
 .coverage
-coverage.*
 .mypy_cache/
-
-# pyenv
-.python-version
 
 #############################
 # 🧼 Misc personal files

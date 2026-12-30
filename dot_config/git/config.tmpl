@@ -5,6 +5,7 @@
 	delete = branch -d
 	devel = switch develop
 	cm = commit
+	main = switch main
 	master = switch master
 	p = pull
 	rs = reset --soft HEAD~1
@@ -54,7 +55,6 @@
 
 [fetch]
 	prune = true
-	pruneTags = true
 
 [help]
 	autocorrect = prompt
@@ -71,6 +71,10 @@
 
 [init]
 	defaultBranch = main
+
+# Conflicts also show the original code
+[merge]
+	conflictStyle = zdiff3
 
 [push]
 	autoSetupRemote = true
