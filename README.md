@@ -53,4 +53,9 @@ When applied, Chezmoi will detect your OS and install modern utilities:
 
 ## Aliases & Zsh
 
-Your Zsh configuration natively integrates with `zoxide` (better `cd`), `fzf` (fuzzy finding), `eza` (better `ls`), and `bat` (better `cat`).
+- `ll`, `la` and `l` list files with `eza`
+- `z` jumps to a frequent folder with `zoxide`
+- `Ctrl+R` searches the history with `fzf`
+- `bat` shows files with syntax highlighting
+
+`ls`, `cat` and `cd` are left alone on purpose: coding agents load these aliases too, and expect the standard options.

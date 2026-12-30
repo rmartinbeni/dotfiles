@@ -30,9 +30,9 @@ fi
 source ${zsh_plugins}.zsh
 
 # === Aliases ===
+# Coding agents load these too: never replace standard commands such as ls, cat or cd
 # Eza (better ls)
 if command -v eza &> /dev/null; then
-  alias ls="eza --icons --group-directories-first"
   alias ll="eza -la --icons --group-directories-first"
   alias la="eza -a --icons --group-directories-first"
   alias l="eza -l --icons --group-directories-first"
@@ -42,15 +42,9 @@ else
   alias l="ls -CF"
 fi
 
-# Bat (better cat)
-if command -v bat &> /dev/null; then
-  alias cat="bat -pp"
-fi
-
-# Zoxide (better cd)
+# Zoxide: jump to a frequent folder with z
 if command -v zoxide &> /dev/null; then
   eval "$(zoxide init zsh)"
-  alias cd="z"
 fi
 
 # FZF initialization

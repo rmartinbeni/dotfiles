@@ -69,7 +69,8 @@ else
   {
     check "Zsh loads the plugins" zsh_check '(( $+functions[p10k] ))'
     check "nano is the default editor" zsh_check '[[ $EDITOR == nano ]] && whence -p nano'
-    check "ls uses eza when it is installed" zsh_check '! whence -p eza || [[ $aliases[ls] == eza* ]]'
+    check "ll uses eza when it is installed" zsh_check '! whence -p eza || [[ $aliases[ll] == eza* ]]'
+    check "Standard commands keep their options" zsh_check 'eval "ls -lt / && cat -v /dev/null && cd /"'
     if [ "$os" = darwin ]; then
       check "Homebrew tools come first" zsh_check '[[ $(whence -p nano) == $HOMEBREW_PREFIX/bin/nano ]]'
     fi
