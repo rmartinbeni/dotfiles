@@ -9,6 +9,12 @@
   "Read(~/.config/aws/**)"
   "Read(~/.config/gh/hosts.yml)"
   "Read(~/.local/share/gnupg/**)"
+  "Read(~/.config/docker/config.json)"
+  "Read(~/.docker/config.json)"
+  "Read(~/.config/npm/npmrc)"
+  "Read(~/.npmrc*)"
+  "Read(~/.zshenv.local)"
+  "Read(~/.config/zsh/.zshrc.local)"
 -}}
 {{- $ask := list
   "Bash(git push *--force*)"
