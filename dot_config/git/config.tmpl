@@ -59,6 +59,16 @@
 [help]
 	autocorrect = prompt
 
+# Commit format for coding agents. Needs Git 2.54; older versions ignore it
+[hook "commit-format"]
+	event = commit-msg
+	command = ~/.config/git/hooks/commit-msg
+{{- if eq (get . "profile" | default "personal") "work" }}
+
+[commitformat]
+	jira = true
+{{- end }}
+
 [init]
 	defaultBranch = main
 

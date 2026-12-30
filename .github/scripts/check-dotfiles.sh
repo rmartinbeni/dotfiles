@@ -18,6 +18,13 @@ absent() { [ ! -e "$1" ]; }
 equals() { [ "$1" = "$2" ]; }
 not_managed() { ! chezmoi managed --path-style relative | grep -qxF "$1"; }
 zsh_check() { zsh -l -i -c "$1"; }
+commit_format() {
+  printf '%s\n' "$1" >"$tmp_message"
+  CLAUDECODE=1 sh "$HOME/.config/git/hooks/commit-msg" "$tmp_message"
+}
+rejects_commit() { ! commit_format "$1"; }
+tmp_message=$(mktemp)
+trap 'rm -f "$tmp_message"' EXIT
 
 profile=$(chezmoi execute-template '{{ .profile }}')
 os=$(chezmoi execute-template '{{ .chezmoi.os }}')
@@ -48,6 +55,8 @@ done
 check "Claude Code is installed" claude --version
 check "gh is installed" gh --version
 check "Claude cannot read SSH keys" grep -qF 'Read(~/.ssh/**)' "$HOME/.claude/settings.json"
+check "Commit format accepts a valid message" commit_format "feat: add something"
+check "Commit format rejects other messages" rejects_commit "add something"
 
 if [ "$profile" = work ]; then
   check "Ghostty settings are left alone" not_managed .config/ghostty/config

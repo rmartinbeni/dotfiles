@@ -51,6 +51,12 @@ When applied, Chezmoi will detect your OS and install modern utilities:
 - **Terminal**: Ghostty (personal Macs) and Nano as the default editor
 - **Commit signing**: with an SSH key served by an agent such as 1Password, instead of a GPG passphrase that coding agents cannot type. `chezmoi init` asks for the public key; add it to GitHub as a signing key
 
+## Commit messages
+
+A global Git hook makes Claude Code follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope): description`. It never blocks people, and the hooks of each repo still run. It needs Git 2.54 or later.
+
+On the `work` profile, if the branch has a Jira key (`feature/ABC-123-login`), the description must include it. To turn that off in one repo, run `git config commitformat.jira false`.
+
 ## Aliases & Zsh
 
 - `ll`, `la` and `l` list files with `eza`

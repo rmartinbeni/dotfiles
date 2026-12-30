@@ -1,0 +1,65 @@
+#!/bin/sh
+# Makes Claude Code write every commit message in the same format:
+#
+#   type(scope): description
+#
+# People are never blocked. The hook of each repo still runs.
+# With "commitformat.jira = true" it also asks for the Jira key.
+# To turn that off in one repo: git config commitformat.jira false
+
+[ -n "$CLAUDECODE" ] || exit 0
+
+file=$1
+types='feat|fix|chore|docs|refactor|test|ci|build|perf|style|revert'
+key='[A-Z][A-Z0-9]+-[0-9]+'
+
+reject() {
+  {
+    echo "Commit message rejected: $1"
+    echo "Expected: type(scope): description"
+    echo "  - type: $types"
+    echo "  - (scope) and the body are optional; leave a blank line before the body"
+    echo "Fix the message and commit again. Do not use --no-verify."
+  } >&2
+  exit 1
+}
+
+# Messages that Git reuses while merging, rebasing or cherry-picking
+git_dir=$(git rev-parse --git-dir)
+for state in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply; do
+  [ ! -e "$git_dir/$state" ] || exit 0
+done
+
+message=$(grep -v '^#' "$file" | sed '/./,$!d')
+subject=$(printf '%s\n' "$message" | sed -n 1p)
+second=$(printf '%s\n' "$message" | sed -n 2p)
+
+case $subject in
+  "Merge "* | 'Revert "'* | "fixup! "* | "squash! "* | "amend! "*) exit 0 ;;
+esac
+
+# git commit --amend --no-edit on a commit written by someone else
+[ "$message" != "$(git log -1 --format=%B 2>/dev/null)" ] || exit 0
+
+printf '%s\n' "$subject" | grep -qE "^($types)(\([^()[:space:]][^()]*\))?!?: [^[:space:]]" ||
+  reject "\"$subject\" does not follow the format."
+
+# The key alone does not describe the change
+description=$(printf '%s\n' "${subject#*: }" | sed -E "s/$key//g" | tr -d '[:space:][:punct:]')
+[ -n "$description" ] || reject "the description is missing."
+
+[ -z "$second" ] || reject "the second line must be blank."
+
+if [ "$(git config --type=bool commitformat.jira)" = true ] &&
+  ! printf '%s\n' "$subject" | grep -qE "$key"; then
+  branch_key=$(git symbolic-ref --short -q HEAD | grep -oE "(^|[/_-])$key" |
+    grep -oE "$key" | grep -vE '^(UTF|SHA|ISO|CVE)-' | sed -n 1p)
+  if [ -n "$branch_key" ]; then
+    reject "the branch belongs to $branch_key. Start the description with it: \"${subject%%: *}: $branch_key ${subject#*: }\""
+  fi
+  echo "Reminder: if this change has a Jira issue, add its key to the description. If you do not know it, ask; never make one up." >&2
+fi
+
+length=$(printf '%s' "$subject" | wc -m | tr -d ' ')
+[ "$length" -le 72 ] || echo "Reminder: the first line has $length characters; keep it under 72." >&2
+exit 0
