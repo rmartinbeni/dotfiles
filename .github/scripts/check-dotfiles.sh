@@ -47,6 +47,9 @@ done
 # Agents
 check "Claude Code is installed" claude --version
 check "gh is installed" gh --version
+if [ "$os" != windows ]; then
+  check "prek is installed" prek --version
+fi
 check "Claude cannot read SSH keys" grep -qF 'Read(~/.ssh/**)' "$HOME/.claude/settings.json"
 
 if [ "$profile" = work ]; then
