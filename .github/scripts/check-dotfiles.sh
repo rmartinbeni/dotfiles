@@ -49,6 +49,7 @@ check "Claude Code is installed" claude --version
 check "gh is installed" gh --version
 if [ "$os" != windows ]; then
   check "prek is installed" prek --version
+  check "prek runs in every repo" equals "$(git config --file "$git_config" hook.prek-managed-pre-commit.event)" pre-commit
 fi
 check "Claude cannot read SSH keys" grep -qF 'Read(~/.ssh/**)' "$HOME/.claude/settings.json"
 
