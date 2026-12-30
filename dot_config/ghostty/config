@@ -3,8 +3,14 @@ font-family = "Fira Code"
 font-size = 12
 window-padding-x = 4
 window-padding-y = 4
+window-padding-balance = true
+window-padding-color = extend
+adjust-cell-height = 8%
 cursor-style = block
 cursor-style-blink = false
+mouse-hide-while-typing = true
+# Selecting text copies it, for Ctrl+V and for the middle click
+copy-on-select = both
 background-opacity = 0.8
 
 # Notify when a long command finishes in the background (Ghostty 1.3)
