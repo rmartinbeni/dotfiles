@@ -4,6 +4,7 @@ README.md
 .zshenv.local
 .config/zsh/.zshrc.local
 .config/git/config.local
+.config/agents/local.md
 
 {{ $profile := get . "profile" | default "personal" -}}
 {{ if eq .chezmoi.os "darwin" }}

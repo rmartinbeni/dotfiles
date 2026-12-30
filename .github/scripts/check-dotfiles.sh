@@ -71,13 +71,16 @@ else
 fi
 
 # Private files must never reach this public repo
-for file in .zshenv.local .config/zsh/.zshrc.local .config/git/config.local; do
+for file in .zshenv.local .config/zsh/.zshrc.local .config/git/config.local .config/agents/local.md; do
   check "$file is not managed" not_managed "$file"
 done
 
 # Agents
 check "Claude Code is installed" claude --version
 check "gh is installed" gh --version
+for file in .claude/CLAUDE.md .codex/AGENTS.md; do
+  check "$file has the shared instructions" grep -qx '# How to work' "$HOME/$file"
+done
 if [ "$profile" = personal ]; then
   check "Ponytail skill is installed" grep -qx 'name: ponytail' "$HOME/.claude/skills/ponytail/SKILL.md"
 else
