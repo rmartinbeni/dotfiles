@@ -44,16 +44,10 @@ for file in .zshenv.local .config/zsh/.zshrc.local .config/git/config.local; do
   check "$file is not managed" not_managed "$file"
 done
 
-case $os in
-  darwin) vscode="Library/Application Support/Code/User/settings.json" ;;
-  linux) vscode=".config/Code/User/settings.json" ;;
-  windows) vscode="AppData/Roaming/Code/User/settings.json" ;;
-esac
 if [ "$profile" = work ]; then
-  check "VS Code settings are left alone" not_managed "$vscode"
   check "Ghostty settings are left alone" not_managed .config/ghostty/config
-else
-  check "VS Code settings are installed" test -f "$HOME/$vscode"
+elif [ "$os" != windows ]; then
+  check "Ghostty settings are installed" test -f "$HOME/.config/ghostty/config"
 fi
 
 if [ "$os" = windows ]; then

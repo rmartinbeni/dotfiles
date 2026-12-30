@@ -13,14 +13,8 @@ install.sh
 Library/
 {{ end }}
 
-{{ if ne .chezmoi.os "linux" }}
-.config/Code/
-{{ end }}
-
-{{ if ne .chezmoi.os "windows" }}
-AppData/
-{{ else }}
-# Native Windows only gets git and VS Code. Use WSL for the zsh setup.
+{{ if eq .chezmoi.os "windows" }}
+# Native Windows only gets git. Use WSL for the zsh setup.
 .zshenv
 .config/zsh/
 .config/ghostty/
@@ -29,9 +23,7 @@ AppData/
 {{ end }}
 
 {{ if eq $profile "work" }}
-# Editor and terminal preferences stay as they are on work machines.
-.config/Code/
+# Terminal preferences stay as they are on work machines.
 .config/ghostty/
 Library/
-AppData/
 {{ end }}

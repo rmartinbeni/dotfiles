@@ -6,7 +6,7 @@ A highly flexible, OS-agnostic dotfiles configuration tailored for agentic devel
 - macOS (uses `brew`)
 - Linux (uses `apt`)
 - GitHub Codespaces
-- Windows (Git and VS Code settings only; use WSL for the Zsh setup)
+- Windows (Git settings only; use WSL for the Zsh setup)
 
 ## Profiles
 
@@ -18,7 +18,7 @@ For non-interactive setups, set `DOTFILES_PROFILE=work`. Without an answer, it u
 | Zsh, prompt, Nano, Git aliases, CLI tools | yes | yes |
 | Docker, Ghostty and VS Code (macOS packages) | yes | no |
 | NVM and latest Node | yes | no |
-| Ghostty and VS Code settings | yes | no |
+| Ghostty settings | yes | no |
 
 Anything private or specific to one machine goes in these files, which are not part of this repo:
 
