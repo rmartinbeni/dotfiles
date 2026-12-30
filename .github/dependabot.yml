@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # Leave time to find out about a bad release
+    cooldown:
+      default-days: 7
+    # One pull request for all of them
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci

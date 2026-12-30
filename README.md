@@ -64,6 +64,10 @@ On the `work` profile, if the branch has a Jira key (`feature/ABC-123-login`), t
 
 `prek` looks for secrets and checks the scripts and workflows on every commit to this repo. To check everything by hand, run `prek run --all-files`.
 
+## Updates
+
+Dependabot opens one pull request a month with the new versions of the GitHub Actions. Antidote (`.chezmoiexternal.toml.tmpl`) and the Zsh plugins (`dot_config/zsh/dot_zsh_plugins.txt`) are pinned to a commit and updated by hand.
+
 ## Aliases & Zsh
 
 - `ll`, `la` and `l` list files with `eza`

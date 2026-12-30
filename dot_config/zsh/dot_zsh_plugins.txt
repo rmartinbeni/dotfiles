@@ -1,16 +1,18 @@
+# Every plugin is pinned to a commit. To update one, read its changes and replace the commit.
+
 # Completions
-mattmc3/ez-compinit
-zsh-users/zsh-completions kind:fpath path:src
+mattmc3/ez-compinit pin:efea5accf021f06933a718b6ccc81421f68498d6
+zsh-users/zsh-completions kind:fpath path:src pin:5ba9d709dc8995a18e9c9e7278558e550c833496
 
 # Keybindings
-belak/zsh-utils path:editor
+belak/zsh-utils path:editor pin:be71275c50506bf2dbedfd21c0fb5adcc5847c92
 
 # History
-belak/zsh-utils path:history
+belak/zsh-utils path:history pin:be71275c50506bf2dbedfd21c0fb5adcc5847c92
 
 # Utilities
-belak/zsh-utils path:utility
+belak/zsh-utils path:utility pin:be71275c50506bf2dbedfd21c0fb5adcc5847c92
 
 # Highlight and Suggestions
-zsh-users/zsh-autosuggestions
-zdharma-continuum/fast-syntax-highlighting
+zsh-users/zsh-autosuggestions pin:85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5
+zdharma-continuum/fast-syntax-highlighting pin:4672ad5dd9ad68a7effc1476d65afb7c584ce2b3

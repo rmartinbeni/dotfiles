@@ -5,10 +5,8 @@ if [[ "$OSTYPE" == darwin* && -n "$HOMEBREW_PREFIX" ]]; then
 fi
 
 # === Antidote Plugin Manager ===
+# chezmoi downloads it: see .chezmoiexternal.toml.tmpl
 ANTIDOTE_DIR="$ZDOTDIR/antidote"
-if [[ ! -d "$ANTIDOTE_DIR" ]]; then
-  git clone --depth=1 https://github.com/mattmc3/antidote.git "$ANTIDOTE_DIR"
-fi
 
 # Rendimiento extremo: Carga estática de plugins
 zsh_plugins="$ZDOTDIR/.zsh_plugins"

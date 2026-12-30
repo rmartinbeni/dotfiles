@@ -1,4 +1,12 @@
+{{- if ne .chezmoi.os "windows" }}
+# Antidote, the Zsh plugin manager. Pinned to v2.4.0 (plus two commits that only change docs and CI).
+[".config/zsh/antidote"]
+  type = "archive"
+  url = "https://github.com/mattmc3/antidote/archive/1d7b9e616275b2af9f1dc0126acbc237a7784de6.tar.gz"
+  stripComponents = 1
+{{- end }}
 {{- if eq (get . "profile") "personal" }}
+
 # Ponytail skill (MIT): Claude Code writes the least code that solves the task.
 # Only the text of the skill, without the plugin and its hooks. Pinned to v5.4.0:
 # read the new version before changing the commit and the checksum.
