@@ -16,7 +16,7 @@ check() {
 }
 absent() { [ ! -e "$1" ]; }
 equals() { [ "$1" = "$2" ]; }
-not_managed() { ! chezmoi managed --path-style relative | grep -qxF "$1"; }
+not_managed() { ! grep -qxF "$1" <<<"$(chezmoi managed --path-style relative)"; }
 zsh_check() { zsh -l -i -c "$1"; }
 commit_format() {
   printf '%s\n' "$1" >"$tmp_message"

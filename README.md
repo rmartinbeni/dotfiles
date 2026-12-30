@@ -59,6 +59,10 @@ A global Git hook makes Claude Code follow [Conventional Commits](https://www.co
 
 On the `work` profile, if the branch has a Jira key (`feature/ABC-123-login`), the description must include it. To turn that off in one repo, run `git config commitformat.jira false`.
 
+## Checks
+
+`prek` looks for secrets and checks the scripts and workflows on every commit to this repo. To check everything by hand, run `prek run --all-files`.
+
 ## Aliases & Zsh
 
 - `ll`, `la` and `l` list files with `eza`
