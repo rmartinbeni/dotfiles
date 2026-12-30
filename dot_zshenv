@@ -17,11 +17,6 @@ export PYENV_ROOT="$XDG_DATA_HOME/pyenv"
 export GRADLE_USER_HOME="$XDG_DATA_HOME/gradle"
 export NVM_DIR="$XDG_DATA_HOME/nvm"
 
-# History file XDG
-export HISTFILE="${XDG_DATA_HOME}/zsh/history"
-export HISTSIZE=10000
-export SAVEHIST=10000
-
 # Editor
 export EDITOR="nano"
 
@@ -37,7 +32,7 @@ elif [ -x /usr/local/bin/brew ]; then
   eval "$(/usr/local/bin/brew shellenv zsh)"
 elif [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv zsh)"
-elif [[ -o interactive ]]; then
+elif [[ "$OSTYPE" == darwin* && -o interactive ]]; then
   echo "Warning: Homebrew not found. To install, run: /bin/bash -c \"\$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\"" >&2
 fi
 
