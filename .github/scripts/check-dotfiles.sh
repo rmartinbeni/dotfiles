@@ -76,6 +76,11 @@ done
 # Agents
 check "Claude Code is installed" claude --version
 check "gh is installed" gh --version
+if [ "$profile" = personal ]; then
+  check "Ponytail skill is installed" grep -qx 'name: ponytail' "$HOME/.claude/skills/ponytail/SKILL.md"
+else
+  check "Ponytail skill is left out" not_managed .claude/skills/ponytail/SKILL.md
+fi
 if [ "$os" != windows ]; then
   check "prek is installed" prek --version
   check "prek runs in every repo" equals "$(git config --file "$git_config" hook.prek-managed-pre-commit.event)" pre-commit
