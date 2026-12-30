@@ -23,16 +23,16 @@
 {{- if hasKey . "git_email" -}}{{- $email = .git_email -}}
 {{- else if $interactive -}}{{- $email = promptString "Git email address" $defaultEmail -}}{{- end -}}
 
-{{- $gpg := false -}}
-{{- if hasKey . "setup_commit_gpg" -}}{{- $gpg = .setup_commit_gpg -}}
-{{- else if $interactive -}}{{- $gpg = promptBool "Generate a GPG key for commit signing" (not $isWork) -}}{{- end -}}
+{{- /* Public key only. The private key stays in 1Password or ~/.ssh */ -}}
+{{- $signingKey := "" -}}
+{{- if hasKey . "git_signingkey" -}}{{- $signingKey = .git_signingkey -}}
+{{- else if $interactive -}}{{- $signingKey = promptString "SSH public key to sign commits (empty for none)" "" | trim -}}{{- end -}}
+{{- if and $signingKey (not (regexMatch "^(ssh-|ecdsa-|sk-)" $signingKey)) -}}
+{{-   fail "the signing key must be an SSH public key, such as: ssh-ed25519 AAAA..." -}}
+{{- end }}
 
 [data]
   profile = {{ $profile | quote }}
   git_name = {{ $name | quote }}
   git_email = {{ $email | quote }}
-  git_gpgkey = {{ get . "git_gpgkey" | default "" | quote }}
-  setup_commit_gpg = {{ $gpg }}
-
-[scriptEnv]
-  SETUP_COMMIT_GPG = {{ $gpg | toString | quote }}
+  git_signingkey = {{ $signingKey | quote }}

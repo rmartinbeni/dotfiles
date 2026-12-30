@@ -51,8 +51,13 @@ check "Claude cannot read SSH keys" grep -qF 'Read(~/.ssh/**)' "$HOME/.claude/se
 
 if [ "$profile" = work ]; then
   check "Ghostty settings are left alone" not_managed .config/ghostty/config
-elif [ "$os" != windows ]; then
+elif [ "$os" = darwin ]; then
+  check "Ghostty settings are installed" test -f "$HOME/Library/Application Support/com.mitchellh.ghostty/config.ghostty"
+  check "Ghostty has a single config" not_managed .config/ghostty/config
+elif [ "$os" = linux ]; then
   check "Ghostty settings are installed" test -f "$HOME/.config/ghostty/config"
+  check "Claude Code sandbox: bubblewrap" command -v bwrap
+  check "Claude Code sandbox: socat" command -v socat
 fi
 
 if [ "$os" = windows ]; then
@@ -63,6 +68,9 @@ else
   # shellcheck disable=SC2016 # Zsh expands these
   {
     check "Zsh loads the plugins" zsh_check '(( $+functions[p10k] ))'
+    if [ "$profile" = personal ]; then
+      check "Node.js runs" zsh_check 'node --version'
+    fi
     check "nano is the default editor" zsh_check '[[ $EDITOR == nano ]] && whence -p nano'
     check "ls uses eza when it is installed" zsh_check '! whence -p eza || [[ $aliases[ls] == eza* ]]'
     if [ "$os" = darwin ]; then
