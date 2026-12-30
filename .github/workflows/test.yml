@@ -2,43 +2,67 @@ name: Test dotfiles setup
 
 on:
   push:
-    branches: [ "master", "main" ]
+    branches: ["master", "main"]
   pull_request:
-    branches: [ "master", "main" ]
+    branches: ["master", "main"]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  test-ubuntu:
-    runs-on: ubuntu-latest
+  test:
+    name: ${{ matrix.os }} (${{ matrix.profile }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        profile: [personal, work]
+    env:
+      DOTFILES_PROFILE: ${{ matrix.profile }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Setup Chezmoi
+      - name: Install chezmoi
+        if: runner.os != 'Windows'
         run: |
-          sh -c "$(curl -fsLS get.chezmoi.io)" -- -b $HOME/.local/bin
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
+          sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Initialize and apply Chezmoi
+      - name: Install chezmoi (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
         run: |
-          mkdir -p ~/.local/share/chezmoi
-          cp -r * ~/.local/share/chezmoi/
-          cp -r .* ~/.local/share/chezmoi/ 2>/dev/null || true
+          $bin = "$env:USERPROFILE\.local\bin"
+          iex "&{$(irm 'https://get.chezmoi.io/ps1')} -b '$bin'"
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      # The packages script does not install Zsh, and Ubuntu runners do not include it
+      - name: Install Zsh
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y zsh
+
+      - name: Initialize and apply chezmoi
+        run: |
+          mkdir -p "$HOME/.local/share"
+          cp -R "$PWD" "$HOME/.local/share/chezmoi"
           chezmoi init
           chezmoi apply --force
 
-  test-macos:
-    runs-on: macos-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Chezmoi
-        run: brew install chezmoi
-
-      - name: Initialize and apply Chezmoi
-        run: |
-          mkdir -p ~/.local/share/chezmoi
-          cp -r * ~/.local/share/chezmoi/
-          cp -r .* ~/.local/share/chezmoi/ 2>/dev/null || true
-          chezmoi init
-          chezmoi apply --force
+      - name: Check the result
+        run: bash .github/scripts/check-dotfiles.sh
