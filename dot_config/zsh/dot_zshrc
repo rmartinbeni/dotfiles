@@ -29,6 +29,9 @@ fi
 
 source ${zsh_plugins}.zsh
 
+# Like bash: run the command even if a pattern matches no files, as coding agents expect
+setopt no_nomatch
+
 # === Aliases ===
 # Coding agents load these too: never replace standard commands such as ls, cat or cd
 # Eza (better ls)
