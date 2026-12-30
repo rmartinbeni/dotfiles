@@ -1,0 +1,88 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# One line: folder, git and ❯ on the left; the rest on the right
+add_newline = false
+format = '$directory$git_branch$git_commit$git_state$git_status$character'
+right_format = '$cmd_duration$jobs$python$nodejs$username$hostname$time'
+
+[character]
+success_symbol = '[❯](76)'
+error_symbol = '[❯](196)'
+vimcmd_symbol = '[❮](76)'
+
+[directory]
+style = '31'
+repo_root_style = 'bold 39'
+truncation_length = 5
+truncate_to_repo = false
+truncation_symbol = '…/'
+
+[git_branch]
+format = '[$branch(:$remote_branch)]($style) '
+style = '76'
+truncation_length = 32
+only_attached = true
+
+[git_commit]
+format = '[@$hash$tag]($style) '
+style = '76'
+tag_disabled = false
+tag_symbol = ' #'
+
+[git_state]
+format = '[$state( $progress_current/$progress_total)]($style) '
+style = '196'
+
+# ⇣⇡ behind/ahead, * stashes, ~ conflicts, + staged, ! modified, ? untracked
+[git_status]
+format = '$ahead_behind$stashed$conflicted$staged$renamed$deleted$modified$untracked'
+ahead = '[⇡$count](76) '
+behind = '[⇣$count](76) '
+diverged = '[⇣$behind_count⇡$ahead_count](76) '
+stashed = '[*$count](76) '
+conflicted = '[~$count](196) '
+staged = '[+$count](178) '
+renamed = '[»$count](178) '
+deleted = '[✘$count](178) '
+modified = '[!$count](178) '
+untracked = '[?$count](39) '
+
+[cmd_duration]
+min_time = 3_000
+format = '[$duration]($style) '
+style = '101'
+
+[jobs]
+symbol = '≡'
+style = '70'
+
+# Only the name of the active virtual environment
+[python]
+format = '([$virtualenv]($style) )'
+style = '37'
+detect_extensions = []
+detect_files = []
+detect_folders = []
+
+# Only in projects that pin a version
+[nodejs]
+format = '[node $version]($style) '
+style = '70'
+detect_extensions = []
+detect_files = ['.nvmrc', '.node-version']
+detect_folders = []
+
+# Both only over SSH or as root
+[username]
+format = '[$user]($style)'
+style_user = '180'
+style_root = 'bold 178'
+
+[hostname]
+format = '[@$hostname]($style) '
+style = '180'
+
+[time]
+disabled = false
+format = '[$time]($style)'
+style = '66'

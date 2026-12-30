@@ -17,6 +17,7 @@ Library/
 # Native Windows only gets git and Claude Code. Use WSL for the zsh setup.
 .zshenv
 .config/zsh/
+.config/starship.toml
 .config/ghostty/
 .config/nano/
 {{ end }}

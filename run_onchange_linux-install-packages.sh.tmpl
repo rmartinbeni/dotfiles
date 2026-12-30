@@ -46,5 +46,12 @@ if ! command -v eza >/dev/null; then
   fi
 fi
 
+# Not in apt for every Ubuntu version, so use the official installer without sudo
+if ! command -v starship >/dev/null && [ ! -x "$HOME/.local/bin/starship" ]; then
+  echo "Installing starship..."
+  mkdir -p "$HOME/.local/bin"
+  curl -fsSL https://starship.rs/install.sh | sh -s -- --yes --bin-dir "$HOME/.local/bin"
+fi
+
 echo "✅ Linux packages installed!"
 {{- end -}}

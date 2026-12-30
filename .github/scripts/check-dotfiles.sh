@@ -67,7 +67,8 @@ else
   check "Zsh starts" zsh_check true
   # shellcheck disable=SC2016 # Zsh expands these
   {
-    check "Zsh loads the plugins" zsh_check '(( $+functions[p10k] ))'
+    check "Zsh loads the plugins" zsh_check '(( $+functions[_zsh_autosuggest_start] ))'
+    check "Starship draws the prompt" zsh_check '(( $+functions[prompt_starship_precmd] )) && starship prompt | grep -q ❯'
     check "nano is the default editor" zsh_check '[[ $EDITOR == nano ]] && whence -p nano'
     check "ll uses eza when it is installed" zsh_check '! whence -p eza || [[ $aliases[ll] == eza* ]]'
     check "Standard commands keep their options" zsh_check 'eval "ls -lt / && cat -v /dev/null && cd /"'
