@@ -22,6 +22,22 @@ fi
 
 source ${zsh_plugins}.zsh
 
+# === Completion ===
+# Ignore case when there is no exact match, and choose with the arrow keys
+zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}'
+zstyle ':completion:*' menu select
+
+# Docker does not always install its own completion: save it, and renew it when Docker changes
+docker_completion="$XDG_DATA_HOME/zsh/completions/_docker"
+if (( $+commands[docker] )) && [[ ! "$docker_completion" -nt "$commands[docker]" ]]; then
+  mkdir -p "${docker_completion:h}"
+  if docker completion zsh >"$docker_completion.tmp" 2>/dev/null && [[ -s "$docker_completion.tmp" ]]; then
+    mv -f "$docker_completion.tmp" "$docker_completion"
+  fi
+fi
+[[ -s "$docker_completion" ]] && fpath=("${docker_completion:h}" $fpath)
+unset docker_completion
+
 # Like bash: run the command even if a pattern matches no files, as coding agents expect
 setopt no_nomatch
 
@@ -45,12 +61,30 @@ fi
 
 # FZF initialization
 if command -v fzf &> /dev/null; then
-  eval "$(fzf --zsh)"
+  if fzf_setup=$(fzf --zsh 2>/dev/null); then
+    eval "$fzf_setup"
+  else
+    # Before 0.48 (Ubuntu 24.04), Debian packages keep these files apart
+    for fzf_file in /usr/share/doc/fzf/examples/{key-bindings,completion}.zsh; do
+      [[ -r "$fzf_file" ]] && source "$fzf_file"
+    done
+    unset fzf_file
+  fi
+  unset fzf_setup
 fi
 
 # === NVM Initialization (only where it is already installed) ===
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+# Loading it is slow: use the newest Node installed, and load nvm the first time it is called
+if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+  nvm_nodes=("$NVM_DIR"/versions/node/v*(N/nOn))
+  (( $#nvm_nodes )) && path=("$nvm_nodes[1]/bin" $path)
+  unset nvm_nodes
+  nvm() {
+    unfunction nvm
+    source "$NVM_DIR/nvm.sh"
+    nvm "$@"
+  }
+fi
 
 # === Prompt ===
 # To customize it, edit ~/.config/starship.toml

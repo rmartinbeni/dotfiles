@@ -23,8 +23,24 @@ commit_format() {
   CLAUDECODE=1 sh "$HOME/.config/git/hooks/commit-msg" "$tmp_message"
 }
 rejects_commit() { ! commit_format "$1"; }
+lists_gone_branches() (
+  set -e
+  export GIT_CONFIG_GLOBAL="$git_config"
+  cd "$tmp_repo"
+  git init -q --bare server
+  git clone -q server clone
+  cd clone
+  git -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false commit -q --allow-empty -m "test: start"
+  git push -q origin HEAD HEAD:refs/heads/old HEAD:refs/heads/kept
+  git branch -q --track old origin/old
+  git branch -q --track kept origin/kept
+  git -C ../server branch -q -D old
+  result=$(git gone)
+  [[ $result == "old ("*")" ]]
+)
 tmp_message=$(mktemp)
-trap 'rm -f "$tmp_message"' EXIT
+tmp_repo=$(mktemp -d)
+trap 'rm -rf "$tmp_message" "$tmp_repo"' EXIT
 
 profile=$(chezmoi execute-template '{{ .profile }}')
 os=$(chezmoi execute-template '{{ .chezmoi.os }}')
@@ -38,6 +54,7 @@ check "applied files match the repo" chezmoi verify --exclude scripts
 
 # Git
 check "git reads the shared config" equals "$(git config --file "$git_config" rerere.enabled)" true
+check "git gone lists deleted branches" lists_gone_branches
 check "git hides local Claude settings" git -c core.excludesFile="$HOME/.config/git/ignore" check-ignore -q --no-index .claude/settings.local.json
 if [ "$profile" = work ]; then
   check "work profile sets no default identity" equals \
@@ -84,6 +101,9 @@ else
     check "nano is the default editor" zsh_check '[[ $EDITOR == nano ]] && whence -p nano'
     check "ll uses eza when it is installed" zsh_check '! whence -p eza || [[ $aliases[ll] == eza* ]]'
     check "Standard commands keep their options" zsh_check 'eval "ls -lt / && cat -v /dev/null && cd /"'
+    check "Completion ignores case" zsh_check 'zstyle -L ":completion:*" matcher-list | grep -qF "a-zA-Z"'
+    check "nvm waits until it is used" zsh_check '[[ ! -s $NVM_DIR/nvm.sh ]] || (( ! $+functions[nvm_auto] ))'
+    check "Zsh starts without errors from fzf" zsh_check '! zsh -i -c true 2>&1 | grep -F "unknown option"'
     check "Unmatched patterns do not stop a command" zsh_check 'eval "echo --format=%G?"'
     if [ "$os" = darwin ]; then
       check "Homebrew tools come first" zsh_check '[[ $(whence -p nano) == $HOMEBREW_PREFIX/bin/nano ]]'

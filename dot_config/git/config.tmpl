@@ -4,6 +4,8 @@
 	amend = commit --amend
 	delete = branch -d
 	devel = switch develop
+	# Lists the local branches that were deleted on the server. It deletes nothing
+	gone = "!git fetch --prune --quiet && git for-each-ref --format='%(if:equals=[gone])%(upstream:track)%(then)%(refname:short) (%(committerdate:relative))%(end)' refs/heads | sed '/^$/d'"
 	cm = commit
 	main = switch main
 	master = switch master
@@ -52,6 +54,12 @@
 [gpg]
 	format = ssh
 {{- end }}
+
+# Clearer diffs: moved code gets its own colors
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	colorMovedWS = allow-indentation-change
 
 [fetch]
 	prune = true
