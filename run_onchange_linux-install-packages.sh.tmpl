@@ -28,6 +28,12 @@ for pkg in "${PACKAGES[@]}"; do
   fi
 done
 
+# Debian and Ubuntu install bat as batcat
+if ! command -v bat >/dev/null && [ ! -e "$HOME/.local/bin/bat" ] && command -v batcat >/dev/null; then
+  mkdir -p "$HOME/.local/bin"
+  ln -sf "$(command -v batcat)" "$HOME/.local/bin/bat"
+fi
+
 # prek runs the pre-commit hooks of each repo. Not in apt; update it with: prek self update
 if ! command -v prek >/dev/null && [ ! -x "$HOME/.local/bin/prek" ]; then
   echo "Installing prek..."

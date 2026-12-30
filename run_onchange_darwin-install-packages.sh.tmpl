@@ -3,6 +3,19 @@
 #!/bin/bash
 set -euo pipefail
 
+# Homebrew may be installed but not in PATH yet.
+# chezmoi runs this script again when the next value changes.
+# Homebrew found: {{ if or (lookPath "brew") (stat "/opt/homebrew/bin/brew") (stat "/usr/local/bin/brew") }}yes{{ else }}no{{ end }}
+for dir in /opt/homebrew/bin /usr/local/bin; do
+  if ! command -v brew >/dev/null && [ -x "$dir/brew" ]; then
+    PATH="$dir:$PATH"
+  fi
+done
+if ! command -v brew >/dev/null; then
+  echo "⚠️ Homebrew not found: skipping packages. Install it from https://brew.sh and run: chezmoi apply" >&2
+  exit 0
+fi
+
 echo "🍏 Installing macOS packages..."
 
 # Packages to install

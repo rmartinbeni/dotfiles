@@ -17,7 +17,9 @@ check() {
 absent() { [ ! -e "$1" ]; }
 equals() { [ "$1" = "$2" ]; }
 not_managed() { ! grep -qxF "$1" <<<"$(chezmoi managed --path-style relative)"; }
-zsh_check() { zsh -l -i -c "$1"; }
+# The shell that runs this script may export its own HISTFILE
+zsh_check() { env -u HISTFILE zsh -l -i -c "$1"; }
+has_font() { grep -qF "$1" <<<"$(fc-list : family)"; }
 commit_format() {
   printf '%s\n' "$1" >"$tmp_message"
   CLAUDECODE=1 sh "$HOME/.config/git/hooks/commit-msg" "$tmp_message"
@@ -104,7 +106,7 @@ elif [ "$os" = darwin ]; then
   check "The Ghostty font is installed" brew list --cask font-fira-code-nerd-font
 elif [ "$os" = linux ]; then
   check "Ghostty settings are installed" test -f "$HOME/.config/ghostty/config"
-  check "The Ghostty font is installed" dpkg -s fonts-firacode
+  check "The Ghostty font is installed" has_font "Fira Code"
 fi
 
 if [ "$os" = windows ]; then
@@ -118,6 +120,7 @@ else
     check "Starship draws the prompt" zsh_check '(( $+functions[prompt_starship_precmd] )) && starship prompt | grep -q ❯'
     check "nano is the default editor" zsh_check '[[ $EDITOR == nano ]] && whence -p nano'
     check "ll uses eza when it is installed" zsh_check '! whence -p eza || [[ $aliases[ll] == eza* ]]'
+    check "bat is installed" zsh_check 'bat --version'
     check "Standard commands keep their options" zsh_check 'eval "ls -lt / && cat -v /dev/null && cd /"'
     check "Completion ignores case" zsh_check 'zstyle -L ":completion:*" matcher-list | grep -qF "a-zA-Z"'
     check "nvm waits until it is used" zsh_check '[[ ! -s $NVM_DIR/nvm.sh ]] || (( ! $+functions[nvm_auto] ))'
