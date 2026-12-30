@@ -1,6 +1,4 @@
 README.md
-install.sh
-.devcontainer/
 
 # Private, per-machine files: never add them to this public repo
 .zshenv.local
@@ -8,8 +6,10 @@ install.sh
 .config/git/config.local
 
 {{ $profile := get . "profile" | default "personal" -}}
-{{ if ne .chezmoi.os "darwin" }}
-.macos
+{{ if eq .chezmoi.os "darwin" }}
+# Ghostty uses the file in Library on macOS
+.config/ghostty/
+{{ else }}
 Library/
 {{ end }}
 

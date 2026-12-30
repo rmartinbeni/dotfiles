@@ -13,6 +13,9 @@ PACKAGES=(
   zoxide
   jq
   gh
+  # Claude Code sandbox
+  bubblewrap
+  socat
 )
 
 # Update apt
@@ -28,7 +31,6 @@ for pkg in "${PACKAGES[@]}"; do
 done
 
 # Docker (requires special setup, so we just prompt or do a basic apt install if possible)
-# Note: In Codespaces docker is already installed.
 if ! command -v docker >/dev/null; then
   echo "Installing docker..."
   sudo apt-get install -y docker.io docker-compose-v2

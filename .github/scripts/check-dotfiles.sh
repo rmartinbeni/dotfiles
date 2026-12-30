@@ -51,8 +51,13 @@ check "Claude cannot read SSH keys" grep -qF 'Read(~/.ssh/**)' "$HOME/.claude/se
 
 if [ "$profile" = work ]; then
   check "Ghostty settings are left alone" not_managed .config/ghostty/config
-elif [ "$os" != windows ]; then
+elif [ "$os" = darwin ]; then
+  check "Ghostty settings are installed" test -f "$HOME/Library/Application Support/com.mitchellh.ghostty/config.ghostty"
+  check "Ghostty has a single config" not_managed .config/ghostty/config
+elif [ "$os" = linux ]; then
   check "Ghostty settings are installed" test -f "$HOME/.config/ghostty/config"
+  check "Claude Code sandbox: bubblewrap" command -v bwrap
+  check "Claude Code sandbox: socat" command -v socat
 fi
 
 if [ "$os" = windows ]; then
@@ -64,7 +69,8 @@ else
   {
     check "Zsh loads the plugins" zsh_check '(( $+functions[p10k] ))'
     check "nano is the default editor" zsh_check '[[ $EDITOR == nano ]] && whence -p nano'
-    check "ls uses eza when it is installed" zsh_check '! whence -p eza || [[ $aliases[ls] == eza* ]]'
+    check "ll uses eza when it is installed" zsh_check '! whence -p eza || [[ $aliases[ll] == eza* ]]'
+    check "Standard commands keep their options" zsh_check 'eval "ls -lt / && cat -v /dev/null && cd /"'
     if [ "$os" = darwin ]; then
       check "Homebrew tools come first" zsh_check '[[ $(whence -p nano) == $HOMEBREW_PREFIX/bin/nano ]]'
     fi

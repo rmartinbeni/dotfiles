@@ -1,3 +1,4 @@
+{{- $signingKey := get . "git_signingkey" | default "" -}}
 [alias]
 	a = add
 	amend = commit --amend
@@ -44,8 +45,11 @@
 	excludesFile = ~/.config/git/ignore
 
 [commit]
-{{- if .git_gpgkey }}
+{{- if $signingKey }}
 	gpgsign = true
+
+[gpg]
+	format = ssh
 {{- end }}
 
 [fetch]
@@ -53,7 +57,7 @@
 	pruneTags = true
 
 [help]
-	autocorrect = 20
+	autocorrect = prompt
 
 [init]
 	defaultBranch = main
@@ -71,8 +75,8 @@
 {{- if .git_email }}
 	email = {{ .git_email }}
 {{- end }}
-{{- if .git_gpgkey }}
-	signingkey = {{ .git_gpgkey }}
+{{- if $signingKey }}
+	signingkey = {{ printf "key::%s" $signingKey | quote }}
 {{- end }}
 
 # Untracked, per machine: identity, signing key and credential helpers.
