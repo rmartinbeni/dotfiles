@@ -30,6 +30,7 @@ Anything private or specific to one machine goes in these files, which are not p
 ## Requirements
 
 - Git
+- macOS: [Homebrew](https://brew.sh). Without it, the packages are skipped until you install it and run `chezmoi apply` again
 
 ## Installation
 
