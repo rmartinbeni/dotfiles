@@ -24,3 +24,6 @@ macos-option-as-alt = true
 notify-on-command-finish = unfocused
 notify-on-command-finish-action = notify
 notify-on-command-finish-after = 30s
+
+# The first window opens herdr when it is installed; leaving it gives a normal shell
+initial-command = zsh -l -i -c "command -v herdr >/dev/null && herdr; exec zsh -l"

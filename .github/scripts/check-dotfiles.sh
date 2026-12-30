@@ -96,9 +96,7 @@ else
   check "Claude has no status line" not_managed .claude/statusline.sh
 fi
 
-if [ "$profile" = work ]; then
-  check "Ghostty settings are left alone" not_managed .config/ghostty/config
-elif [ "$os" = darwin ]; then
+if [ "$os" = darwin ]; then
   check "Ghostty settings are installed" test -f "$HOME/Library/Application Support/com.mitchellh.ghostty/config.ghostty"
   check "Ghostty has a single config" not_managed .config/ghostty/config
   check "The Ghostty font is installed" brew list --cask font-fira-code-nerd-font

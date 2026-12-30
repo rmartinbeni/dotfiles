@@ -22,14 +22,14 @@ PACKAGES=(
   prek
 )
 
-{{ if ne $profile "work" -}}
 # Casks
 CASKS=(
+{{- if ne $profile "work" }}
   ghostty
+{{- end }}
   font-fira-code-nerd-font # Ghostty font
 )
 
-{{ end -}}
 brew update
 
 for pkg in "${PACKAGES[@]}"; do
@@ -41,7 +41,6 @@ for pkg in "${PACKAGES[@]}"; do
   fi
 done
 
-{{ if ne $profile "work" -}}
 for cask in "${CASKS[@]}"; do
   if ! brew list --cask "$cask" &>/dev/null; then
     echo "Installing $cask..."
@@ -51,6 +50,5 @@ for cask in "${CASKS[@]}"; do
   fi
 done
 
-{{ end -}}
 echo "✅ macOS packages installed!"
 {{- end -}}
