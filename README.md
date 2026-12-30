@@ -65,5 +65,7 @@ On the `work` profile, if the branch has a Jira key (`feature/ABC-123-login`), t
 - `z` jumps to a frequent folder with `zoxide`
 - `Ctrl+R` searches the history with `fzf`
 - `bat` shows files with syntax highlighting
+- `Tab` ignores case and opens a menu; move with the arrow keys
+- `git gone` lists the local branches already deleted on the server
 
 `ls`, `cat` and `cd` are left alone on purpose: coding agents load these aliases too, and expect the standard options.
