@@ -73,6 +73,12 @@ Include ~/.config/ssh/multiplex.conf
 
 To close a connection now, for example after changing your groups on that machine: `ssh -O exit <host>`.
 
+## Steam Deck desktop
+
+On SteamOS, chezmoi also installs `deck-desktop`. Run it by hand in Desktop Mode to rebuild the KDE desktop: top bar and dock, theme, font and pointer, the `Workstation` and `Gaming` activities, a virtual desktop for Ghostty, the window rules and the lock screen.
+
+It replaces the current panels, and saves the previous settings in `~/.local/share/deck-desktop-backup` first. The dock only gets the apps that are already installed.
+
 ## Checks
 
 `prek` looks for secrets and checks the scripts and workflows on every commit to this repo. To check everything by hand, run `prek run --all-files`.

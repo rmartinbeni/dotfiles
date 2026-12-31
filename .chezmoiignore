@@ -27,3 +27,8 @@ Library/
 # Shared SSH connections: personal machines only
 .config/ssh/
 {{ end }}
+
+{{ if ne (dig "osRelease" "id" "" .chezmoi) "steamos" }}
+# KDE desktop of the Steam Deck
+.local/bin/deck-desktop
+{{ end }}

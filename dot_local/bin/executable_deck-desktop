@@ -1,0 +1,276 @@
+#!/bin/bash
+# Rebuilds the KDE desktop of the Steam Deck. Usage: deck-desktop
+# Run it by hand inside a Plasma session: it replaces the current panels.
+# Running it again gives the same result.
+set -euo pipefail
+
+data="${XDG_DATA_HOME:-$HOME/.local/share}"
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+wallpapers="$HOME/Pictures/wallpaper"
+work_wallpaper="$wallpapers/macos/Ventura-dark.jpg"
+gaming_wallpaper="$wallpapers/gaming/neon-street.png"
+
+plasma() { qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$1"; }
+activities() { qdbus6 org.kde.ActivityManager /ActivityManager/Activities "org.kde.ActivityManager.Activities.$1" "${@:2}"; }
+
+if ! plasma 'print("ok")' >/dev/null 2>&1; then
+  echo "Open a Plasma session (Desktop Mode) first" >&2
+  exit 1
+fi
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# --- Downloads: pinned versions, only what is missing ---
+
+download() { # url sha256 file
+  mkdir -p "$(dirname "$3")"
+  curl -fsSL --retry 2 -o "$tmp/download" "$1"
+  echo "$2  $tmp/download" | sha256sum --check --quiet
+  mv "$tmp/download" "$3"
+}
+
+if [ ! -e "$work_wallpaper" ]; then
+  download https://raw.githubusercontent.com/vinceliuice/WhiteSur-wallpapers/5c1d7ca20b8de0a7efe443792c19e49277262e02/4k/Ventura-dark.jpg \
+    8a880d859ddfff441ac675b24e6d0d44bbcc8ef96e0126fcd6bf9f938f70b174 "$work_wallpaper"
+fi
+if [ ! -e "$gaming_wallpaper" ]; then
+  download https://raw.githubusercontent.com/dharmx/walls/e8d8a42e4fbecb2cf9619995edbc7ce19610bbd8/outrun/a_street_with_buildings_and_signs.png \
+    277855097285c4824f7ed1ebbf1319ddf1ba9700364a338b6870fde81c44c54b "$gaming_wallpaper"
+fi
+if [ ! -e "$data/fonts/Inter/Inter.ttc" ]; then
+  download https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip \
+    9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e "$tmp/inter.zip"
+  mkdir -p "$data/fonts/Inter"
+  bsdtar -xf "$tmp/inter.zip" -C "$data/fonts/Inter" Inter.ttc LICENSE.txt
+  fc-cache "$data/fonts"
+fi
+if [ ! -e "$data/icons/Bibata-Modern-Ice" ]; then
+  download https://github.com/ful1e5/Bibata_Cursor/releases/download/v2.0.7/Bibata-Modern-Ice.tar.xz \
+    a68cae60c4dc706350e194ebc91c5fe48bc7bc9d59e119555834a2a7ee5078ef "$tmp/bibata.tar.xz"
+  mkdir -p "$data/icons"
+  tar -xf "$tmp/bibata.tar.xz" -C "$data/icons"
+fi
+plasma_theme="$data/plasma/desktoptheme/WhiteSur-dark"
+window_theme="$data/aurorae/themes/WhiteSur-dark"
+if [ ! -e "$plasma_theme" ] || [ ! -e "$window_theme" ]; then
+  download https://github.com/vinceliuice/WhiteSur-kde/archive/cf4df59ce91004f7ea39358b1b8ff917d5c329f7.tar.gz \
+    afc06ef1c21ec316f7a7c51b36bee650d0394cf60ed8302802b3c16c0cc9ba5e "$tmp/whitesur.tar.gz"
+  mkdir "$tmp/whitesur"
+  tar -xf "$tmp/whitesur.tar.gz" -C "$tmp/whitesur" --strip-components=1
+  if [ ! -e "$plasma_theme" ]; then
+    mkdir -p "$plasma_theme"
+    cp -R "$tmp/whitesur/plasma/desktoptheme/WhiteSur-dark/." "$tmp/whitesur/plasma/desktoptheme/"{icons,weather} "$plasma_theme"
+    # Soft gray focus ring in text fields instead of the bright blue one
+    sed -i -e 's/fill:#ffffff;opacity:0.01/fill:#ffffff;opacity:0.07/' \
+      -e 's/fill:#1a73e8;fill-opacity:1/fill:#ffffff;fill-opacity:0.16/' "$plasma_theme/widgets/lineedit.svg"
+  fi
+  if [ ! -e "$window_theme" ]; then
+    mkdir -p "$window_theme"
+    cp "$tmp/whitesur/aurorae/main/WhiteSur-dark/"* "$tmp/whitesur/aurorae/common/assets-dark/"*.svg \
+      "$tmp/whitesur/aurorae/main/WhiteSur-darkrc" "$tmp/whitesur/aurorae/metadata."* "$window_theme"
+    sed -i 's/WhiteSur/WhiteSur-dark/g' "$window_theme/metadata."*
+  fi
+fi
+
+# --- Backup ---
+
+backup="$data/deck-desktop-backup/$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$backup"
+for file in kdeglobals kwinrc kwinrulesrc kcminputrc plasmarc plasmashellrc kscreenlockerrc \
+  kactivitymanagerdrc plasma-org.kde.plasma.desktop-appletsrc; do
+  if [ -e "$config/$file" ]; then cp "$config/$file" "$backup/"; fi
+done
+echo "Previous settings saved in $backup"
+
+# --- Fonts, theme, pointer and title bar ---
+
+font() { echo "Inter,$1,-1,5,$2,0,0,0,0,0,0,0,0,0,0,1"; }
+for key in font menuFont toolBarFont; do
+  kwriteconfig6 --notify --file kdeglobals --group General --key "$key" "$(font 11 400)"
+done
+kwriteconfig6 --notify --file kdeglobals --group General --key smallestReadableFont "$(font 9 400)"
+kwriteconfig6 --notify --file kdeglobals --group WM --key activeFont "$(font 11 600)"
+plasma-apply-desktoptheme WhiteSur-dark
+plasma-apply-cursortheme Bibata-Modern-Ice
+
+decoration() { kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key "$1" "$2"; }
+decoration library org.kde.kwin.aurorae.v2
+decoration theme __aurorae__svg__WhiteSur-dark
+decoration ButtonsOnLeft XIA
+decoration ButtonsOnRight ""
+
+# --- Virtual desktops and activities ---
+
+desktops() { qdbus6 org.kde.KWin /VirtualDesktopManager "org.kde.KWin.VirtualDesktopManager.$1" "${@:2}"; }
+desktop_id() { kreadconfig6 --file kwinrc --group Desktops --key "Id_$1"; }
+if [ "$(desktops count)" -lt 2 ]; then
+  desktops createDesktop 1 Terminal
+  sleep 1
+fi
+main_desktop=$(desktop_id 1)
+terminal_desktop=$(desktop_id 2)
+desktops setDesktopName "$main_desktop" Principal
+desktops setDesktopName "$terminal_desktop" Terminal
+
+activity_id() {
+  local id
+  for id in $(activities ListActivities); do
+    if [ "$(activities ActivityName "$id")" = "$1" ]; then echo "$id"; fi
+  done | head -n 1
+}
+workstation=$(activity_id Workstation)
+if [ -z "$workstation" ]; then
+  workstation=$(activities CurrentActivity)
+  activities SetActivityName "$workstation" Workstation
+fi
+gaming=$(activity_id Gaming)
+if [ -z "$gaming" ]; then gaming=$(activities AddActivity Gaming); fi
+for id in "$main_desktop" "$terminal_desktop" "$workstation" "$gaming"; do
+  if [ -z "$id" ]; then
+    echo "KDE did not return a desktop or an activity" >&2
+    exit 1
+  fi
+done
+activities SetActivityIcon "$workstation" computer
+activities SetActivityIcon "$gaming" applications-games
+
+# --- Window rules ---
+
+rule() { # id key value [key value...]
+  local id=$1 rules
+  shift
+  while [ $# -gt 0 ]; do
+    kwriteconfig6 --file kwinrulesrc --group "$id" --key "$1" "$2"
+    shift 2
+  done
+  kwriteconfig6 --file kwinrulesrc --group "$id" --key types 1
+  rules=$(kreadconfig6 --file kwinrulesrc --group General --key rules)
+  if [[ ",$rules," != *",$id,"* ]]; then
+    rules="${rules:+$rules,}$id"
+    kwriteconfig6 --file kwinrulesrc --group General --key rules "$rules"
+    kwriteconfig6 --file kwinrulesrc --group General --key count "$(tr ',' '\n' <<<"$rules" | wc -l)"
+  fi
+}
+# Match: 1 is exact, 3 is a regular expression. Rule: 2 forces, 3 applies when the window opens.
+rule a151b3be-8dc3-4da0-8db2-13b92f2ef536 Description "Ghostty en el escritorio Terminal" \
+  wmclass com.mitchellh.ghostty wmclassmatch 1 desktops "$terminal_desktop" desktopsrule 3
+rule 6ba81f9f-a81d-48e2-8e23-7e4912a3596f Description "Todo menos Ghostty en el escritorio Principal" \
+  wmclass '^(?!.*(ghostty|spectacle)).+$' wmclassmatch 3 desktops "$main_desktop" desktopsrule 2
+rule 985b11f6-b100-4e0c-aa70-473d8770fb71 Description "Juegos y Discord en la actividad Gaming" \
+  wmclass '(?i)^(steam.*|gamescope|.*(webcord|discord|heroic|retroarch|dolphin-emu|xemu|melonds|ppsspp|scummvm|supermodel|cemu|emudeck|pupgui2).*)$' \
+  wmclassmatch 3 activity "$gaming" activityrule 2
+qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure
+
+# --- Dock launchers: only the apps that are installed ---
+
+launchers=""
+installed() {
+  local dir
+  for dir in "$data/applications" "$data/flatpak/exports/share/applications" \
+    /var/lib/flatpak/exports/share/applications /usr/share/applications; do
+    if [ -e "$dir/$1" ]; then return 0; fi
+  done
+  return 1
+}
+pin() { # app [activity]
+  if installed "$1.desktop"; then
+    launchers+="${launchers:+,}\"${2:+[$2]\\n}applications:$1.desktop\""
+  fi
+}
+pin systemsettings
+pin org.kde.konsole "$workstation"
+pin com.mitchellh.ghostty "$workstation"
+pin org.mozilla.firefox
+pin org.kde.discover
+pin org.kde.dolphin
+pin io.github.spacingbat3.webcord "$gaming"
+pin steam "$gaming"
+pin com.heroicgameslauncher.hgl "$gaming"
+pin org.keepassxc.KeePassXC "$workstation"
+pin md.obsidian.Obsidian "$workstation"
+pin chatgpt "$workstation"
+
+# --- Panels ---
+
+bar_id=$(plasma "
+panels().forEach(p => p.remove());
+
+const bar = new Panel;
+bar.location = 'top';
+bar.height = 36;
+bar.floating = false;
+bar.lengthMode = 'fill';
+const menu = bar.addWidget('org.kde.plasma.kickoff');
+menu.currentConfigGroup = ['General'];
+menu.writeConfig('icon', 'distributor-logo-steamdeck');
+bar.addWidget('org.kde.plasma.appmenu');
+bar.addWidget('org.kde.plasma.panelspacer');
+bar.addWidget('org.kde.plasma.pager');
+const tray = bar.addWidget('org.kde.plasma.systemtray');
+tray.currentConfigGroup = ['General'];
+tray.writeConfig('scaleIconsToFit', true);
+tray.writeConfig('shownItems', ['networkmanagement', 'volume', 'bluetooth', 'keyboardlayout'].map(n => 'org.kde.plasma.' + n));
+tray.writeConfig('hiddenItems', ['clipboard', 'brightness', 'devicenotifier', 'mediacontroller'].map(n => 'org.kde.plasma.' + n).concat(['steam', 'SyncThingy']));
+const clock = bar.addWidget('org.kde.plasma.digitalclock');
+clock.currentConfigGroup = ['Appearance'];
+clock.writeConfig('autoFontAndSize', false);
+clock.writeConfig('fontFamily', 'Inter');
+clock.writeConfig('fontSize', 10);
+clock.writeConfig('fontWeight', 500);
+clock.writeConfig('dateDisplayFormat', 'BesideTime');
+clock.writeConfig('dateFormat', 'custom');
+clock.writeConfig('customDateFormat', 'ddd d MMM');
+clock.writeConfig('use24hFormat', 2);
+
+const dock = new Panel;
+dock.location = 'bottom';
+dock.height = 64;
+dock.floating = true;
+dock.lengthMode = 'fit';
+dock.alignment = 'center';
+dock.hiding = 'dodgewindows';
+const tasks = dock.addWidget('org.kde.plasma.icontasks');
+tasks.currentConfigGroup = ['General'];
+tasks.writeConfig('launchers', [$launchers]);
+tasks.writeConfig('showOnlyCurrentDesktop', false);
+dock.addWidget('org.kde.plasma.trash');
+print(bar.id);
+")
+# 2 is translucent. Plasma ignores it from a script, and reads this file when it starts
+kwriteconfig6 --file plasmashellrc --group PlasmaViews --group "Panel ${bar_id//[^0-9]/}" --key panelOpacity 2
+
+# --- Wallpaper and desktop icons of each activity ---
+
+# Plasma creates the desktops of an activity the first time it is shown
+dress() { # activity wallpaper filter
+  activities SetCurrentActivity "$1"
+  sleep 2
+  plasma "
+desktopsForActivity('$1').forEach(d => {
+  d.wallpaperPlugin = 'org.kde.image';
+  d.currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General'];
+  d.writeConfig('Image', 'file://$2');
+  d.currentConfigGroup = ['General'];
+  d.writeConfig('filterMode', $3);
+  d.writeConfig('filterPattern', 'EmuDeck.desktop Return.desktop steam.desktop');
+  d.writeConfig('filterMimeTypes', 'all/all');
+  d.reloadConfig();
+});"
+}
+dress "$gaming" "$gaming_wallpaper" 0
+# 2 hides the matching files: the game icons only show in Gaming
+dress "$workstation" "$work_wallpaper" 2
+
+# --- Lock screen: after 15 minutes and when waking up ---
+
+lock() { kwriteconfig6 --file kscreenlockerrc "$@"; }
+lock --group Daemon --key Autolock true
+lock --group Daemon --key Timeout 15
+lock --group Daemon --key LockOnResume true
+lock --group Greeter --key WallpaperPlugin org.kde.image
+lock --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$work_wallpaper"
+qdbus6 org.kde.screensaver /ScreenSaver org.kde.screensaver.configure || echo "The lock screen settings apply after signing in again"
+
+echo "Done. Sign out and in again to load the font and the top bar opacity."
+echo "Meta+A switches between Workstation and Gaming."
