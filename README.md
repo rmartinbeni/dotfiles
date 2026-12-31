@@ -75,7 +75,7 @@ To close a connection now, for example after changing your groups on that machin
 
 ## Steam Deck desktop
 
-On SteamOS, chezmoi also installs `deck-desktop`. Run it by hand in Desktop Mode to rebuild the KDE desktop: top bar and dock, theme, font and pointer, the `Workstation` and `Gaming` activities, a virtual desktop for Ghostty, the window rules and the lock screen.
+On SteamOS, chezmoi also installs `deck-desktop`. Run it by hand in Desktop Mode to rebuild the KDE desktop: top bar and dock, theme, font and pointer, the `Workstation` and `Gaming` activities, a virtual desktop for Ghostty, the window rules, the window effects and the lock screen.
 
 It replaces the current panels, and saves the previous settings in `~/.local/share/deck-desktop-backup` first. The dock only gets the apps that are already installed.
 
