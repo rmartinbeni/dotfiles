@@ -22,9 +22,6 @@ echo "🍏 Installing macOS packages..."
 PACKAGES=(
   fzf
   nano
-{{- if ne $profile "work" }}
-  docker
-{{- end }}
   ripgrep
   bat
   eza
