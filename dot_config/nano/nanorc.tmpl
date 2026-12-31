@@ -1,0 +1,17 @@
+set autoindent
+set constantshow
+set linenumbers
+set mouse
+set tabsize 4
+set tabstospaces
+set smarthome
+set trimblanks
+
+# Syntax colors that come with nano
+{{ if ne .chezmoi.os "darwin" -}}
+include /usr/share/nano/*.nanorc
+{{ else if eq .chezmoi.arch "arm64" -}}
+include /opt/homebrew/share/nano/*.nanorc
+{{ else -}}
+include /usr/local/share/nano/*.nanorc
+{{ end -}}

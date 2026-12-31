@@ -133,6 +133,7 @@ else
     check "Every Zsh plugin is pinned" zsh_check '! grep -vE "^(#|$)|pin:[0-9a-f]{40}$" $ZDOTDIR/.zsh_plugins.txt'
     check "Starship draws the prompt" zsh_check '(( $+functions[prompt_starship_precmd] )) && starship prompt | grep -q ❯'
     check "nano is the default editor" zsh_check '[[ $EDITOR == nano ]] && whence -p nano'
+    check "nano finds its syntax colors" zsh_check 'setopt nomatch; eval "ls $(sed -n "s/^include //p" ~/.config/nano/nanorc)"'
     check "ll uses eza when it is installed" zsh_check '! whence -p eza || [[ $aliases[ll] == eza* ]]'
     check "bat is installed" zsh_check 'bat --version'
     check "Standard commands keep their options" zsh_check 'eval "ls -lt / && cat -v /dev/null && cd /"'
