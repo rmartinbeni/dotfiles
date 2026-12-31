@@ -7,6 +7,17 @@ set tabstospaces
 set smarthome
 set trimblanks
 
+# Show long lines whole, broken between words. The file does not change
+set softwrap
+set atblanks
+# Backspace and Delete erase the selected text
+set zap
+# Open each file where it was left
+set positionlog
+# Scroll bar on the right, and file information at the bottom
+set indicator
+set minibar
+
 # Syntax colors that come with nano
 {{ if ne .chezmoi.os "darwin" -}}
 include /usr/share/nano/*.nanorc
