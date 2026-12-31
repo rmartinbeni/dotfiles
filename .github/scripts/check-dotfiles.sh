@@ -70,6 +70,13 @@ else
   check "personal identity is set" test -n "$(git config --file "$git_config" user.email)"
 fi
 
+if [ "$profile" = personal ] && [ "$os" != windows ]; then
+  check "SSH connections are shared for two minutes" grep -qx 'controlpersist 120' <(ssh -F "$HOME/.config/ssh/multiplex.conf" -G example.com)
+  check "Only this user can reach the SSH connections" equals "$(find "$HOME/.config/ssh/sockets" -maxdepth 0 -perm 700)" "$HOME/.config/ssh/sockets"
+else
+  check "SSH connections are not shared" not_managed .config/ssh/multiplex.conf
+fi
+
 # Private files must never reach this public repo
 for file in .zshenv.local .config/zsh/.zshrc.local .config/git/config.local .config/agents/local.md; do
   check "$file is not managed" not_managed "$file"

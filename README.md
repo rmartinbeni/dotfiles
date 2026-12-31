@@ -63,6 +63,16 @@ A global Git hook makes Claude Code follow [Conventional Commits](https://www.co
 
 On the `work` profile, if the branch has a Jira key (`feature/ABC-123-login`), the description must include it. To turn that off in one repo, run `git config commitformat.jira false`.
 
+## SSH
+
+On `personal` (macOS and Linux), `~/.config/ssh/multiplex.conf` reuses one connection per machine and closes it after two minutes without use. While it is open, any program of your user can use it without authenticating. chezmoi never touches `~/.ssh`, so turn it on by adding this as the first line of `~/.ssh/config`:
+
+```
+Include ~/.config/ssh/multiplex.conf
+```
+
+To close a connection now, for example after changing your groups on that machine: `ssh -O exit <host>`.
+
 ## Checks
 
 `prek` looks for secrets and checks the scripts and workflows on every commit to this repo. To check everything by hand, run `prek run --all-files`.
