@@ -13,3 +13,17 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: ci
+
+  # Hooks of prek. The "# frozen: <version>" comment next to each commit
+  # tells Dependabot which release it is
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      hooks:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
