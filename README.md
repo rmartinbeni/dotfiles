@@ -16,6 +16,7 @@ For non-interactive setups, set `DOTFILES_PROFILE=work`. Without an answer, it u
 |---|---|---|
 | Zsh, prompt, Nano, Git aliases, CLI tools | yes | yes |
 | Claude Code and its restrictions | yes | yes |
+| Claude Code shares complex tasks with other agents through Herdr | yes, if installed | no |
 | Ghostty (macOS package) | yes | no |
 | Ghostty settings and font | yes | yes |
 

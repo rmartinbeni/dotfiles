@@ -87,7 +87,11 @@ check "Claude Code is installed" claude --version
 check "gh is installed" gh --version
 for file in .claude/CLAUDE.md .codex/AGENTS.md; do
   check "$file has the shared instructions" grep -qx '# How to work' "$HOME/$file"
+  check "$file protects the employer's repositories" grep -qx "## Employer's repositories" "$HOME/$file"
 done
+if [ "$profile" = work ]; then
+  check "Work machines do not share tasks with other agents" equals "$(grep -cx '## Herdr' "$HOME/.claude/CLAUDE.md")" 0
+fi
 if [ "$profile" = personal ]; then
   check "Ponytail skill is installed" grep -qx 'name: ponytail' "$HOME/.claude/skills/ponytail/SKILL.md"
 else

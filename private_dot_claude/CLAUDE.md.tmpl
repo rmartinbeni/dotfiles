@@ -1,31 +1,38 @@
 {{ template "agents.md" . }}
-{{- /* Only for Claude Code: the Codex agents it starts must not start more */}}
-{{- if or (lookPath "herdr") (stat (joinPath .chezmoi.homeDir ".local/bin/herdr")) }}
+{{- /* Personal machines only, so that work code never reaches another CLI.
+  Only for Claude Code: the Codex agents it starts must not start more */}}
+{{- if and (eq (get . "profile" | default "personal") "personal") (or (lookPath "herdr") (stat (joinPath .chezmoi.homeDir ".local/bin/herdr"))) }}
 ## Herdr
-- This section is my explicit request to use Herdr for complex tasks, even when I do not mention it. It only applies when `HERDR_ENV=1`; otherwise work as usual.
-- A task is complex when it has two or more independent parts that take several minutes each, or when a large change deserves a review by another agent. Questions, lookups and small fixes are not.
-- Before you start any agent, say in one line which ones you open, with which model and effort, and why. Do not wait for confirmation.
-- You decide how to divide the work, how many agents to use and who does what. Quality comes first; between options of equal quality, take the one that uses the least quota:
-  - Open one agent per part that is really independent, and none for what you can do sooner than explain. Every agent spends quota on reading the context again.
-  - Settle what the parts share, such as interfaces and data formats, before you start them.
-  - Give each agent only the context it needs: the files to read and what you already know.
-  - Reuse an agent that already knows the code instead of opening a new one, unless you want an independent review.
-  - Review in proportion to the risk: check small changes yourself, and ask for another agent's review when a mistake would be costly.
-- Open the agents in panes next to yours and without taking my focus. If they no longer fit, use another tab of the same workspace.
-- Share the work among Claude, Codex, Antigravity (`agy`) and Copilot, so that no single quota runs out. Among those that can do the task well, take the one with the fewest agents working in `herdr agent list`, and do not repeat one until you have used the others. If one reaches its limit, continue with another. A review goes to a different CLI than the one that wrote the change.
-- In my employer's repositories, ask me before you use a CLI other than Claude.
-- Choose the model and effort of each agent when you start it, after `--`. Take the cheapest that can do the task well the first time, because repeating it costs more. Go up one level if the result falls short:
+- This section is my explicit request to use Herdr for complex tasks, even when I do not mention it. It only applies when `HERDR_ENV=1`, and never in my employer's repositories.
+- The goal is the best result. Save quota by avoiding unnecessary agents and repeated work, never by skipping checks.
+- Work alone by default. Open agents only when the task has independent parts of several minutes each, or when a mistake would be costly enough to need an independent review. Say in one line which ones you open, with which model and effort, and why. Do not wait for confirmation.
 
-  | Task | Claude: `--model X --effort Y` | Codex: `--model X -c model_reasoning_effort=Y` | Antigravity: `--model X --effort Y` | Copilot |
-  |---|---|---|---|---|
-  | Simple: search, repetitive changes, documentation | `haiku`, low | newest Luna, low | Hydrogen, low | `--model auto --auto-tier balance` |
-  | Normal: implement, tests, review | `sonnet`, medium | newest Sol, medium | Hydrogen, high | `--model auto --auto-tier intelligence` |
-  | Hard: design, security, difficult bugs | `opus`, high | newest Astra, high | Helium, high | do not use |
+### Plan
+- You design and coordinate. Before you start anyone, settle what the parts share (interfaces, data formats, behavior) and how to check that each part is done.
+- One agent per part that is really independent, usually no more than three. Never two on the same files. Give each one its files, its limits, its checks and only the context it needs.
 
-  `codex debug models` and `agy models` give the exact names. Use an effort above high only if I ask.
-- Each workspace for a project has its own folder in `~/Projects`, with a short lowercase name. If it does not exist, create it with `git init`, and start the agents of that workspace there. Reuse the folder if it exists, and do not move existing projects. Questions and system tasks do not need one.
-- Agents never edit the same files at the same time. Give each one its part, its limits and how to check that it is done.
-- Review the result yourself before you accept it. Close only the panes you opened, once they are no longer needed.
+### Agents
+- Pass the model and effort after `--` when you start each one:
+
+  | Task | Agent |
+  |---|---|
+  | Mechanical: repetitive changes, data, documentation | Codex, newest Luna, low |
+  | Implementation and tests | Codex, newest Sol, medium |
+  | Interfaces and visual design | Claude, `--model opus --effort medium` |
+  | Architecture, security, difficult bugs | Claude, `--model opus --effort high` |
+
+- Codex: `--model X -c model_reasoning_effort=Y`; `codex debug models` gives the exact names. Use Antigravity (`agy`) or Copilot only if one of these reaches its limit.
+- If a result falls short, say exactly what is wrong to the same agent once. If it fails again, go up one level or do it yourself. Use an effort above high only if I ask.
+
+### Check
+- Each agent runs its checks and reports the real output. Do not accept a part on its word: read the diff and run the checks yourself.
+- Then test the whole: the full test suite and the real application, not only each part.
+- Ask for an independent review when the change touches security, personal data, money, data migrations or many parts at once. The reviewer is a new agent of a different CLI than the author, read-only, and gets the requirements and the diff, not your opinion. Confirm each finding before you fix it.
+- Commit each part once it passes. Only you commit.
+
+### Limits
+- Open the agents in panes next to yours and without taking my focus. If they do not fit, use another tab of the same workspace. Close only the panes you opened, once they are no longer needed.
+- Each project has its own folder in `~/Projects`, with a short lowercase name. Reuse it if it exists; if not, create it with `git init`. Start its agents there, and do not move existing projects. Questions and system tasks do not need one.
 - The agents you start do not start others. Do not delegate changes to remote machines or their services.
 {{ end }}
 @~/.config/agents/local.md
