@@ -100,6 +100,14 @@ decoration theme __aurorae__svg__WhiteSur-dark
 decoration ButtonsOnLeft XIA
 decoration ButtonsOnRight ""
 
+# Windows shrink into the dock and dialogs unfold from their window. Magic lamp replaces squash.
+effect() { kwriteconfig6 --file kwinrc --group Plugins --key "$1Enabled" --type bool "$2"; }
+effect magiclamp true
+effect squash false
+effect sheet true
+# 7 is the top left corner: it opens the overview of windows and desktops
+kwriteconfig6 --file kwinrc --group Effect-overview --key BorderActivate 7
+
 # --- Virtual desktops and activities ---
 
 desktops() { qdbus6 org.kde.KWin /VirtualDesktopManager "org.kde.KWin.VirtualDesktopManager.$1" "${@:2}"; }
@@ -272,5 +280,5 @@ lock --group Greeter --key WallpaperPlugin org.kde.image
 lock --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$work_wallpaper"
 qdbus6 org.kde.screensaver /ScreenSaver org.kde.screensaver.configure || echo "The lock screen settings apply after signing in again"
 
-echo "Done. Sign out and in again to load the font and the top bar opacity."
+echo "Done. Sign out and in again to load the font, the effects and the top bar opacity."
 echo "Meta+A switches between Workstation and Gaming."
