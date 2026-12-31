@@ -1,0 +1,26 @@
+set autoindent
+set constantshow
+set linenumbers
+set mouse
+set tabsize 4
+set tabstospaces
+set smarthome
+set trimblanks
+
+# Show long lines whole, broken between words. The file does not change
+set softwrap
+set atblanks
+# Backspace and Delete erase the selected text
+set zap
+# Scroll bar on the right, and file information at the bottom
+set indicator
+set minibar
+
+# Syntax colors that come with nano
+{{ if ne .chezmoi.os "darwin" -}}
+include /usr/share/nano/*.nanorc
+{{ else if eq .chezmoi.arch "arm64" -}}
+include /opt/homebrew/share/nano/*.nanorc
+{{ else -}}
+include /usr/local/share/nano/*.nanorc
+{{ end -}}
