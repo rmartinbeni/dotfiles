@@ -22,3 +22,8 @@ Library/
 .config/ghostty/
 .config/nano/
 {{ end }}
+
+{{ if or (eq .chezmoi.os "windows") (eq (get . "profile" | default "personal") "work") }}
+# Shared SSH connections: personal machines only
+.config/ssh/
+{{ end }}
