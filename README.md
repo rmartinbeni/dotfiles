@@ -85,7 +85,7 @@ It replaces the current panels, and saves the previous settings in `~/.local/sha
 
 ## Updates
 
-Dependabot opens one pull request a month with the new versions of the GitHub Actions. Antidote (`.chezmoiexternal.toml.tmpl`) and the Zsh plugins (`dot_config/zsh/dot_zsh_plugins.txt`) are pinned to a commit and updated by hand.
+Once a month, Dependabot opens one pull request with the new versions of the GitHub Actions and another one with those of the `prek` hooks. Antidote (`.chezmoiexternal.toml.tmpl`) and the Zsh plugins (`dot_config/zsh/dot_zsh_plugins.txt`) are pinned to a commit and updated by hand.
 
 ## Aliases & Zsh
 
